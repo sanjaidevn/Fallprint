@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Flood Resonance"
+district = "02 / THE LOWER WORKS"
+hint = "The striped shallow basin is safe. Slam there to send a wave under the floating crates. Follow the raised crates across."
+spawn = Vector2(52, 268)
+exit_x = 608
+exit_floor = "out"
+water_line = 324
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 112, "y": 268}, {"id": "basin", "x": 135, "w": 82, "y": 299, "surface": "basin"}, {"id": "f1", "x": 237, "w": 51, "y": 333, "surface": "float", "raised": 279}, {"id": "f2", "x": 309, "w": 52, "y": 336, "surface": "float", "raised": 260}, {"id": "f3", "x": 384, "w": 54, "y": 338, "surface": "float", "raised": 246}, {"id": "s", "x": 469, "w": 51, "y": 229}, {"id": "out", "x": 547, "w": 93, "y": 216}])
+required = Array[String](["wave"])

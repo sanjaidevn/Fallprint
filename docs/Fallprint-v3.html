@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Fallprint is a real-time high-resolution pixel-art survival platformer where your landing weight, Echo-Dash, and Polarity Flips rewrite the room. Standalone design document with 2 playable browser rooms.">
+<title>Fallprint — Jump-survival game design (v3)</title>
+<style>:root{color-scheme:dark;--ink:#eef4ff;--muted:#b6c3dc;--paper:#101830;--panel:#141f3a;--deep:#080e24;--line:#34486c;--cyan:#75e4ef;--amber:#ffb357;--violet:#c88cff;--salmon:#ff7987;--green:#9ded9c;--body:"Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace;--display:"Arial Black","Segoe UI Black",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-padding-top:83px;scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.63 var(--body)}a{color:var(--cyan);text-underline-offset:.24em}a:hover{text-decoration-thickness:2px}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:4px}h1,h2,h3,p{margin-top:0}p:last-child{margin-bottom:0}.skip{position:absolute;top:-120px;left:12px;padding:10px;background:#080e24;z-index:10}.skip:focus{top:8px}[hidden]{display:none!important}
+.top{height:64px;background:#080e24;position:sticky;top:0;z-index:5;border-bottom:1px solid #26375b}.top-in{max-width:1510px;padding:0 clamp(20px,4.8vw,72px);margin:auto;height:100%;display:flex;align-items:center;gap:24px;justify-content:space-between}.top a{text-decoration:none;font-weight:750}.top a:last-child{font-size:.9rem;white-space:nowrap}.wordmark,.top-label,.eyebrow,.facts small,figcaption,.game-head,aside nav p,footer,.tag{font:700 .73rem/1.4 var(--mono);letter-spacing:.11em}.wordmark{font-size:.98rem;color:var(--ink)}.wordmark span{color:var(--amber);margin-right:6px}.top-label{color:var(--muted)}
+.hero{background:radial-gradient(ellipse at 72% 19%,#172f56 0,#111c39 30%,#0b1027 73%);border-bottom:1px solid #49638a}.hero-in{max-width:1510px;margin:auto;padding:clamp(40px,6vw,90px) clamp(20px,4.8vw,72px);display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:center;gap:clamp(15px,4vw,65px)}.eyebrow{color:var(--cyan);margin-bottom:15px}.hero h1{font:900 clamp(3.25rem,6.4vw,7.5rem)/.9 var(--display);letter-spacing:-.064em;margin:12px 0 19px;text-shadow:5px 5px #121a38}.hero h1 span{color:var(--amber)}.hero-copy>p:not(.eyebrow){max-width:44ch;color:#c5d1e7}.hero-copy .tagline{font-size:clamp(1.18rem,2.25vw,2.08rem);line-height:1.15;font-weight:800;letter-spacing:-.03em;color:var(--ink)!important;margin-bottom:12px}.hero-actions{margin-top:24px;display:flex;gap:15px 20px;align-items:center;flex-wrap:wrap;font-weight:700}.button{background:var(--amber);color:var(--deep);border:1px solid var(--amber);padding:9px 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:3px;font-weight:800}.button:hover{background:#ffd397;color:#101830}.plate{margin:0;border:1px solid #4c6691;box-shadow:0 18px 60px #01061c88;background:#0b142a}.plate canvas,.screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:640/288;background:#0b142a}.plate figcaption{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid #4d5d7b;color:#becce6}
+.facts{background:var(--cyan);color:#0b1b36;display:grid;grid-template-columns:repeat(4,1fr);padding:0 max(clamp(20px,4.8vw,72px),calc((100vw - 1366px)/2))}.facts div{min-width:0;border-right:1px solid #3899ad;padding:12px 16px}.facts div:first-child{border-left:1px solid #3899ad}.facts b,.facts small{display:block}.facts b{font-size:.9rem;line-height:1.3;margin-top:3px}
+.doc{max-width:1510px;padding:0 clamp(20px,4.8vw,72px);margin:auto;display:grid;grid-template-columns:196px minmax(0,1fr);gap:clamp(25px,4vw,60px)}aside{position:sticky;top:84px;align-self:start;padding-top:24px}aside p{color:#b4c5e0;margin:0 0 10px 8px}aside nav a{display:block;color:var(--ink);text-decoration:none;font-size:.87rem;font-weight:650;line-height:1.4;padding:8px 9px;border-left:2px solid transparent}aside nav a:hover,aside nav a[aria-current]{background:#1c2b4f;border-color:var(--amber)}.content{min-width:0}.content section{padding:clamp(37px,6vw,74px) 0;border-bottom:1px solid var(--line)}.content h2{font-size:clamp(2rem,4vw,4rem);line-height:1.03;letter-spacing:-.054em;margin-bottom:15px}.lede{font-size:clamp(1.03rem,1.52vw,1.24rem);line-height:1.5;max-width:68ch;color:#d3e0f6}.content h3{font-size:1.25rem;line-height:1.25;margin:22px 0 9px}.content section p{max-width:86ch}.content p.eyebrow{margin-bottom:11px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0}.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}.cards article{background:var(--panel);border:1px solid var(--line);padding:16px 18px;border-radius:4px}.cards article h3{margin:0 0 8px;color:#e9f3ff}.cards article p{color:#c4d0e4}.tag{display:inline-block;padding:2px 6px;border-radius:3px;font-size:.66rem;margin-bottom:7px;background:#202f54;border:1px solid #415d8f;color:var(--amber)}.tag.violet{color:var(--violet);border-color:#684896}.tag.cyan{color:var(--cyan);border-color:#3a7a91}.tag.green{color:var(--green);border-color:#3e7a56}.loop{display:flex;list-style:none;padding:0;gap:6px;flex-wrap:wrap}.loop li{background:#1c3055;border:1px solid #3b5c8b;padding:7px 10px;color:#d1eafa;font-weight:700;font-size:.85rem;border-radius:3px}.loop li:not(:last-child)::after{content:" ↗";color:var(--amber);margin-left:6px}.callout{padding:13px 16px;background:#202a47;border-left:3px solid var(--amber);color:#e0e9f8;margin:16px 0}.callout strong{color:#ffca8e}.callout.violet{border-left-color:var(--violet)}.callout.violet strong{color:#dfb8ff}
+.game-shell{border:1px solid #47618b;background:#0a142a;border-radius:4px;overflow:hidden;margin:16px 0 12px;max-width:1080px}.game-head,.game-foot{display:flex;align-items:center;justify-content:space-between;gap:9px 17px;flex-wrap:wrap}.game-head{padding:10px 14px;color:#d5e8ff}.game-head span:last-child{color:var(--amber);white-space:nowrap}.room-tabs{display:flex;gap:6px;flex-wrap:wrap}.room-tabs button{background:#162444;border:1px solid #3f5882;border-radius:3px;padding:4px 9px;font:700 .72rem var(--mono);letter-spacing:.08em;color:#cde0fb}.room-tabs button[aria-pressed=true]{background:var(--cyan);color:#08162b;border-color:var(--cyan)}.screen{position:relative;background:var(--deep);border-block:1px solid #33557f}.screen canvas:focus-visible{outline-offset:-4px}.start,#pause-note{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 9px #0a142ad9;white-space:nowrap}.start{font-size:1.05rem;padding:10px 20px}#pause-note{background:#0a142a;color:var(--ink);border:1px solid var(--cyan);padding:8px 17px;border-radius:4px;font-weight:700}.game-foot{padding:8px 13px;font-size:.84rem}.game-foot-btns{display:flex;gap:6px;flex-wrap:wrap}.game-foot button,.touch-controls button,.cue-row button{background:#1b2b50;border:1px solid #4e678c;border-radius:3px;min-height:40px;padding:4px 10px;font-weight:700}.game-foot button:hover,.touch-controls button:hover,.touch-controls button:active,.cue-row button:hover{background:#2b4b76}.game-foot button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}.game-foot button:disabled{cursor:default;opacity:.53}.touch-controls{display:flex;gap:7px;padding:0 13px 11px;flex-wrap:wrap}.touch-controls button{touch-action:none}.game-status{color:#d4e6fa;min-height:1.65em}.game-status[data-state=dead]{color:#ff9ba5}.game-status[data-state=clear]{color:var(--green)}kbd{font:700 .78rem var(--mono);padding:.12em .3em;border:1px solid #47618b;border-radius:3px;background:#202d4f;color:#e0ebfb}
+.table{overflow:auto;border:1px solid var(--line);border-radius:4px;margin:14px 0 21px;background:#151f39}.table:focus-visible{outline:2px solid var(--amber)}table{width:100%;min-width:565px;border-collapse:collapse;text-align:left;line-height:1.47;font-size:.9rem}td,th{padding:10px 12px;vertical-align:top}thead th{background:#213454;color:#d0e9ff;font:700 .72rem var(--mono);text-transform:uppercase;letter-spacing:.035em}tbody th{min-width:130px;color:#eff5ff;text-wrap:pretty}tbody tr+tr>*{border-top:1px solid #2b4165}tbody td{color:#c7d5ea}.diagram{margin:14px 0 21px;border:1px solid #3a537c;background:#0b152e;border-radius:4px;overflow:hidden}.diagram svg{display:block;width:100%;height:auto}.diagram figcaption{color:#bdcee9;border-top:1px solid #3a537c;padding:9px 13px;font:500 .86rem/1.45 var(--body);letter-spacing:0}.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}.tabs a{padding:9px 11px;border:1px solid #3b526f;border-radius:4px;text-decoration:none;font-size:.89rem;font-weight:700;color:var(--ink)}.tabs a[aria-selected=true]{background:var(--cyan);color:#0b1b36;border-color:var(--cyan)}.layout h3 span{font:700 .68rem var(--mono);color:#becde5;margin-left:.5em;text-transform:uppercase}.palette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:19px 0}.palette div{background:var(--panel);border:1px solid var(--line);border-radius:3px;font:.74rem/1.45 var(--mono);padding:0 6px 6px;color:var(--ink)}.palette div::before{content:"";display:block;background:var(--color);height:42px;margin:0 -6px 6px;border-bottom:1px solid #3e577c}.cue-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+details{border:1px solid var(--line);border-radius:4px;background:#141f3a;margin:11px 0}summary{cursor:pointer;min-height:45px;padding:9px 13px;font-weight:750}details[open]>summary{border-bottom:1px solid var(--line)}details>div{padding:12px 15px;color:#d4e0f6}pre,code{font-family:var(--mono);font-size:.86em}pre{overflow:auto;background:#0b152b;border:1px solid #3a5277;border-radius:4px;padding:12px 14px;color:#d4e9fb;line-height:1.65}ol.road{padding-left:1.3rem}ol.road li{padding-left:6px;margin-bottom:10px;max-width:82ch}footer{display:flex;gap:15px;flex-wrap:wrap;justify-content:space-between;background:var(--deep);max-width:none;padding:20px clamp(20px,4.8vw,72px);color:#a6bad7}.proof-note{font-size:.85rem;color:var(--muted)}
+@media(max-width:1000px){.doc{grid-template-columns:165px minmax(0,1fr)}.palette{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:820px){.hero-in{grid-template-columns:1fr}.plate{width:min(100%,690px)}.hero h1{font-size:clamp(2.8rem,13vw,7.3rem)}.doc{display:block}aside{position:static;padding-top:17px}aside nav{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}aside p{width:100%;margin:0 0 7px}aside nav a{border:0;border-bottom:2px solid transparent;padding:6px 8px}}
+@media(max-width:550px){.top-label{display:none}.top{height:55px}.top a:last-child{font-size:.8rem}.facts{grid-template-columns:1fr 1fr;column-gap:11px}.facts div,.facts div:first-child{padding:8px 5px;border:none}.facts b{font-size:.82rem}.cards,.cards.three{grid-template-columns:1fr}.palette{grid-template-columns:repeat(2,minmax(0,1fr))}.desktop-keys{display:none}.hero-actions{gap:10px 14px}.plate figcaption{font-size:.61rem}.layout h3 span{white-space:nowrap}.game-head{font-size:.62rem}.touch-controls{padding-inline:8px}.touch-controls button{padding-inline:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{body{background:#fff;color:#06142c}.top,aside,.hero-actions,.touch-controls,.game-foot,.start,footer{display:none}.hero-in,.doc{display:block}.hero,.cards article,.table,details{background:white!important}.hero h1,.hero-copy>p,.hero-copy>.tagline,.content h2,.content h3,.content p,td,th,details>div{color:#06142c!important}.layout[hidden]{display:block!important}.diagram,.palette div,.plate{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="wordmark" href="#top"><span aria-hidden="true">▼</span> FALLPRINT</a><span class="top-label">GAME DESIGN DOCUMENT · EXPANDED</span><a href="#play">Play the rooms ↓</a></div></header>
+<main id="main">
+<section class="hero" id="top">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">2D HIGH-RES PIXEL-ART SURVIVAL PLATFORMER</p>
+      <h1>FALL<span>PRINT</span></h1>
+      <p class="tagline">Every bad landing teaches the next jump. Every weight rewires the room.</p>
+      <p>A courier has one way out of a collapsing floodworks: up and across. The trouble starts when the floor begins repeating your landings—until you learn to Feather-Step, Echo-Dash, and Slam-Flip its own traps into lifelines.</p>
+      <div class="hero-actions"><a class="button" href="#play">Play 2 rooms in browser ↘</a><a href="#pitch">Read the expanded plan ↓</a></div>
+    </div>
+    <figure class="plate"><canvas id="cover-art" width="640" height="288" role="img" aria-label="Pixel-art preview of a cyan courier jumping above rust-orange grates in a deep blue floodworks. An amber wire connects the launch plate to a live steam vent."></canvas><figcaption><span>VISUAL TARGET</span><span>THE SWITCHYARD</span></figcaption></figure>
+  </div>
+</section>
+
+<div class="facts">
+  <div><small>FORMAT</small><b>One escape · ten pockets</b></div>
+  <div><small>FAILURE</small><b>One hit · instant Ghost retry</b></div>
+  <div><small>ART</small><b>High-resolution pixel art</b></div>
+  <div><small>PRODUCTION</small><b>Godot 4.7.2 · GDScript</b></div>
+</div>
+
+<div class="doc">
+  <aside>
+    <nav aria-label="Document sections">
+      <p>CONTENTS</p>
+      <a href="#play">01 · Play 2 rooms</a>
+      <a href="#pitch">02 · Pitch &amp; new controls</a>
+      <a href="#surprises">03 · Signature surprises</a>
+      <a href="#route">04 · 10-pocket campaign</a>
+      <a href="#art">05 · Pixel art &amp; HUD</a>
+      <a href="#feel">06 · Feel, VFX &amp; audio</a>
+      <a href="#godot">07 · Godot blueprint</a>
+      <a href="#roadmap">08 · Build &amp; QA gates</a>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <!-- 01: PLAYABLE 2-ROOM PIXEL-ART PROOF -->
+    <section id="play">
+      <p class="eyebrow">01 / PLAYABLE PIXEL-ART PROOF (2 ROOMS)</p>
+      <h2>Make it out of the Switchyard &amp; Polarity Spillway.</h2>
+      <p class="lede">Same crisp pixel-art feel as the original Switchyard—now upgraded with <strong>Feather-Step</strong> (<kbd>Shift</kbd>), <strong>Slam-Drop</strong> (<kbd>↓</kbd>), <strong>Echo-Dash</strong> (<kbd>X</kbd>), <strong>Ghost-Trail</strong> (<kbd>G</kbd>), Web Audio SFX, and a brand-new second room showcasing <strong>Polarity Flip</strong>.</p>
+      <div class="game-shell">
+        <div class="game-head">
+          <div class="room-tabs" role="group" aria-label="Choose room">
+            <button type="button" data-room="0" aria-pressed="true">01 · SWITCHYARD</button>
+            <button type="button" data-room="1" aria-pressed="false">02 · POLARITY SPILLWAY</button>
+          </div>
+          <span id="counter">Attempt 1</span>
+        </div>
+        <div class="screen">
+          <canvas id="game" tabindex="0" width="640" height="288" aria-label="Playable pixel-art Fallprint rooms. Arrows move, Space jumps, Shift for Feather-Step, Down for Slam-Drop, X for Echo-Dash, R to retry, G for Ghost Trail, Escape to pause."></canvas>
+          <button class="button start" id="start" type="button">Play room</button>
+          <div id="pause-note" hidden>Paused</div>
+        </div>
+        <div class="game-foot">
+          <span class="desktop-keys"><kbd>←</kbd><kbd>→</kbd> Move &nbsp; <kbd>Space</kbd> Jump &nbsp; <kbd>Shift</kbd> Feather &nbsp; <kbd>↓</kbd> Slam &nbsp; <kbd>X</kbd> Echo-Dash &nbsp; <kbd>R</kbd> Retry</span>
+          <div class="game-foot-btns">
+            <button id="ghost-button" type="button" aria-pressed="true">Ghost: ON</button>
+            <button id="mute-button" type="button" aria-pressed="false">SFX: ON</button>
+            <button id="pause-button" type="button" aria-label="Pause or resume the room">Pause</button>
+          </div>
+        </div>
+        <div class="touch-controls" aria-label="On-screen game controls">
+          <button type="button" data-control="left" aria-label="Move left">◀</button>
+          <button type="button" data-control="right" aria-label="Move right">▶</button>
+          <button type="button" data-control="jump">Jump</button>
+          <button type="button" data-control="feather">Feather</button>
+          <button type="button" data-control="drop">Slam ↓</button>
+          <button type="button" data-control="dash">Echo-Dash</button>
+          <button type="button" data-control="restart">Retry</button>
+        </div>
+      </div>
+      <p id="game-status" class="game-status" role="status">Reach the green hatch on the far right. Click Play or focus the canvas and press a movement key.</p>
+      <p class="proof-note">Browser proof · Original pixel-art shaft, courier, grates and swept collision—now with 2 rooms, Echo-Dash phantom triggers, Polarity Updrafts, Ghost-Trail, and Web Audio cues.</p>
+      <noscript><p>Enable JavaScript to play the rooms. All route diagrams and design sections are still available below.</p></noscript>
+      <details><summary>Route hints for both rooms</summary><div>
+        <p><strong>01 · Switchyard:</strong> You can still clear it the classic way by waiting out Plate A’s steam jet and Plate B’s shutter. Or try the new verbs: hold <kbd>Shift</kbd> as you land on Plate A for a <em>Feather-Step</em> (slow 72-tick cyan pulse) so you can sprint straight past the vent before it fires, or press <kbd>X</kbd> mid-air to <em>Echo-Dash</em> past Plate B while your phantom footprint triggers it behind you!</p>
+        <p><strong>02 · Polarity Spillway:</strong> The green exit sits too high for a normal jump. A normal landing on the <strong>Violet Polarity Plate</strong> fires a lethal steam jet. Instead, jump and press <kbd>↓</kbd> (<strong>Slam-Drop</strong>) onto the Violet Plate—it overclocks the cable and flips the vent into a safe <strong>Violet-Green Updraft</strong> that rockets you up to the hatch!</p>
+      </div></details>
+    </section>
+
+    <!-- 02: PITCH, NEW CONTROLS & 3-SPEED WEIGHT -->
+    <section id="pitch">
+      <p class="eyebrow">02 / HIGH-LEVEL PITCH &amp; EXPANDED CONTROLS</p>
+      <h2>You land. The room lands back—at the speed you choose.</h2>
+      <p class="lede">Fallprint is a real-time, one-hit precision platformer. Certain floors copy your impact down visible cables to another machine. Instead of passively waiting out traps, <strong>how you land</strong> and <strong>where you drop your Echo</strong> turn every room into a kinetic playground.</p>
+      <div class="cards three">
+        <article><h3>Modulate your weight</h3><p>Run, short-hop, full-jump, <strong>Feather-Step</strong> (slow pulse), <strong>Slam-Drop</strong> (fast/inverted pulse), or <strong>Echo-Dash</strong> (remote phantom trigger).</p></article>
+        <article><h3>Get surprised fairly</h3><p>Wires fire vents, shutters, lifts, Memory Pistons, and Polarity Updrafts. Every surprise has a visible cable, crack, or icon before you commit.</p></article>
+        <article><h3>Beat your Ghost</h3><p>Instant retries (&lt;150 ms) leave a faint dotted <strong>Ghost-Trail</strong> of your previous failed run so you see the exact millisecond to adjust and master the room.</p></article>
+      </div>
+      <ol class="loop" aria-label="Core play loop"><li>Read the cables</li><li>Choose your landing weight</li><li>Trigger or invert the room</li><li>Fail &amp; read Ghost-Trail</li><li>Instant retry, then flow</li></ol>
+
+      <!-- 4-Tier Weight & Polarity Timeline Diagram -->
+      <figure class="diagram">
+        <svg viewBox="0 0 820 242" role="img" aria-label="Timeline comparing Feather-Step at 72 ticks, Normal Land at 42 ticks, Slam-Drop at 24 ticks with Polarity Flip, and Echo-Dash phantom trigger at 30 ticks.">
+          <rect width="820" height="242" fill="#0b152e"/>
+          <g stroke="#223860" stroke-dasharray="4 5">
+            <line x1="196" y1="28" x2="196" y2="215"/>
+            <line x1="352" y1="28" x2="352" y2="215"/>
+            <line x1="508" y1="28" x2="508" y2="215"/>
+            <line x1="664" y1="28" x2="664" y2="215"/>
+          </g>
+          <g fill="#9ab2d4" font-family="Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">
+            <text x="196" y="21">0t IMPACT</text>
+            <text x="352" y="21">24t (400ms)</text>
+            <text x="508" y="21">42t (700ms)</text>
+            <text x="664" y="21">72t (1200ms)</text>
+          </g>
+          <!-- Feather -->
+          <text x="18" y="61" fill="#75e4ef" font-family="Consolas,monospace" font-size="13" font-weight="700">FEATHER-STEP</text>
+          <text x="18" y="77" fill="#99afc9" font-family="Segoe UI,sans-serif" font-size="11">Hold Shift / L1 on land</text>
+          <rect x="196" y="49" width="468" height="18" rx="3" fill="#13334c" stroke="#75e4ef" stroke-width="1.5"/>
+          <rect x="664" y="47" width="96" height="22" rx="3" fill="#ff7987"/>
+          <text x="430" y="62" fill="#d3f8fc" font-family="Consolas,monospace" font-size="11" text-anchor="middle">SLOW CYAN PULSE (72t) · SAFE ON CRACKED GLASS</text>
+          <text x="712" y="62" fill="#080e24" font-family="Consolas,monospace" font-size="11" font-weight="800" text-anchor="middle">FIRE</text>
+          <!-- Normal -->
+          <text x="18" y="111" fill="#ffb357" font-family="Consolas,monospace" font-size="13" font-weight="700">NORMAL LAND</text>
+          <text x="18" y="127" fill="#99afc9" font-family="Segoe UI,sans-serif" font-size="11">Standard jump touchdown</text>
+          <rect x="196" y="99" width="312" height="18" rx="3" fill="#3b2816" stroke="#ffb357" stroke-width="1.5"/>
+          <rect x="508" y="97" width="96" height="22" rx="3" fill="#ff7987"/>
+          <text x="352" y="112" fill="#ffe2b5" font-family="Consolas,monospace" font-size="11" text-anchor="middle">STANDARD AMBER PULSE (42t)</text>
+          <text x="556" y="112" fill="#080e24" font-family="Consolas,monospace" font-size="11" font-weight="800" text-anchor="middle">FIRE</text>
+          <!-- Slam -->
+          <text x="18" y="161" fill="#c88cff" font-family="Consolas,monospace" font-size="13" font-weight="700">SLAM-DROP</text>
+          <text x="18" y="177" fill="#99afc9" font-family="Segoe UI,sans-serif" font-size="11">Tap ↓ / S mid-air</text>
+          <rect x="196" y="149" width="156" height="18" rx="3" fill="#2e1b4d" stroke="#c88cff" stroke-width="1.8"/>
+          <rect x="352" y="147" width="174" height="22" rx="3" fill="#9ded9c"/>
+          <text x="274" y="162" fill="#ebd6ff" font-family="Consolas,monospace" font-size="11" text-anchor="middle">OVERCLOCK (24t)</text>
+          <text x="439" y="162" fill="#080e24" font-family="Consolas,monospace" font-size="11" font-weight="800" text-anchor="middle">POLARITY FLIP / UPDRAFT</text>
+          <!-- Echo-Dash -->
+          <text x="18" y="210" fill="#9ded9c" font-family="Consolas,monospace" font-size="13" font-weight="700">ECHO-DASH</text>
+          <text x="18" y="226" fill="#99afc9" font-family="Segoe UI,sans-serif" font-size="11">Tap X / C mid-air</text>
+          <rect x="196" y="198" width="116" height="18" rx="3" fill="#17382e" stroke="#9ded9c" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <rect x="312" y="198" width="196" height="18" rx="3" fill="#3b2816" stroke="#ffb357" stroke-width="1.5"/>
+          <rect x="508" y="196" width="96" height="22" rx="3" fill="#ff7987"/>
+          <text x="254" y="211" fill="#c9ffcf" font-family="Consolas,monospace" font-size="10" text-anchor="middle">GHOST DROPS</text>
+          <text x="410" y="211" fill="#ffe2b5" font-family="Consolas,monospace" font-size="10" text-anchor="middle">REMOTE PULSE (42t)</text>
+          <text x="556" y="211" fill="#080e24" font-family="Consolas,monospace" font-size="11" font-weight="800" text-anchor="middle">FIRE</text>
+        </svg>
+        <figcaption>The 4-tier impact spectrum. Players never just wait out a wire—they delay it (Feather), trigger it normally, invert it early (Slam), or fire it remotely mid-flight (Echo-Dash).</figcaption>
+      </figure>
+
+      <h3>Landing &amp; control rules</h3>
+      <div class="table"><table><thead><tr><th>Player action</th><th>What happens</th><th>Player-readable cue</th></tr></thead><tbody>
+        <tr><th>Run &amp; jump</th><td>Hold Jump for full height; release early to cut ascent. Normal airborne touchdown on a wired plate queues a <strong>42-tick (700 ms)</strong> amber pulse.</td><td>Low thud, single outline beacon, bright amber pixel packet traveling down the cable.</td></tr>
+        <tr><th>Feather-Step <em>(NEW)</em></th><td>Hold <kbd>Shift</kbd> / <kbd>L1</kbd> while descending. Caps fall speed near ground, queues a <strong>72-tick (1200 ms) slow cyan pulse</strong>, and will not shatter cracked glass decks.</td><td>Soft cyan sole shimmer, glassy tick, slow cyan packet along the cable.</td></tr>
+        <tr><th>Slam-Drop <em>(UPGRADED)</em></th><td>Tap <kbd>↓</kbd> / <kbd>S</kbd> in air to cancel rise and dive at 270–310 px/s. Queues a <strong>24-tick (400 ms) overclocked pulse</strong> that <strong>inverts Polarity devices</strong> (e.g. Steam Jet → Safe Updraft) and creates flood waves.</td><td>White downward pixel trail, 2-tick pose hold, heavy clack, violet-amber overclock packet.</td></tr>
+        <tr><th>Echo-Dash <em>(NEW)</em></th><td>Tap <kbd>X</kbd> / <kbd>C</kbd> mid-air (1 per jump). Horizontal burst that leaves a <strong>Phantom Footprint</strong> at your launch point. The ghost drops straight down and triggers whatever plate lies beneath it!</td><td>Orbiting violet pixel pip disappears on use; dotted cyan/violet silhouette drops onto the floor below.</td></tr>
+        <tr><th>Wall-Cling &amp; Kick <em>(NEW)</em></th><td>Hold toward vertical bulkheads to slide without touching floor plates. Kicking off a wired <strong>Pressure Bulkhead</strong> fires a sideways pulse.</td><td>Vertical pixel sparks on bulkhead; crisp boot scrape.</td></tr>
+        <tr><th>Contact &amp; Ghost Retry</th><td>Touching an active hazard or flood ends the attempt. Full pocket resets in &lt;150 ms; your last run’s dotted <strong>Ghost-Trail</strong> stays visible (<kbd>G</kbd> to toggle). <kbd>R</kbd> skips the defeat beat.</td><td>Localized disassembly frame, cause line, dotted previous arc with death ✕.</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <!-- 03: UNIQUE SURPRISES & FAIR BETRAYALS -->
+    <section id="surprises">
+      <p class="eyebrow">03 / SIGNATURE SURPRISES &amp; FAIR BETRAYALS</p>
+      <h2>Unexpected moments that make players gasp—and immediately grin.</h2>
+      <p class="lede">Every surprise breaks an assumption the player formed seconds ago, while leaving an honest visual clue they can spot on retry. Six original mechanics give Fallprint an identity no other platformer has.</p>
+
+      <!-- 4-Panel Surprise Gallery SVG -->
+      <figure class="diagram">
+        <svg viewBox="0 0 820 334" role="img" aria-label="Four-panel schematic of Fallprint's unique surprises: Memory Plate Rhythm Replay, Polarity Flip Updraft, Mimic Hatch Trapdoor, and Flood Resonance Wave.">
+          <rect width="820" height="334" fill="#0b152e"/>
+          <!-- Panel 1 -->
+          <g transform="translate(14,14)">
+            <rect width="388" height="145" rx="4" fill="#121e3b" stroke="#c88cff" stroke-width="1.5"/>
+            <text x="14" y="23" fill="#c88cff" font-family="Consolas,monospace" font-size="12" font-weight="700">01 / MEMORY PLATE (RHYTHM REPLAY)</text>
+            <rect x="22" y="98" width="106" height="15" fill="#522c7d" stroke="#c88cff"/>
+            <rect x="160" y="98" width="204" height="15" fill="#213858" stroke="#4e7598"/>
+            <circle cx="48" cy="80" r="5" fill="#c88cff"/><circle cx="75" cy="80" r="5" fill="#c88cff"/><circle cx="102" cy="80" r="5" fill="#c88cff"/>
+            <text x="75" y="65" fill="#e6ccff" font-family="Consolas,monospace" font-size="10" text-anchor="middle">1 · 2 · 3 LANDS</text>
+            <rect x="184" y="60" width="22" height="38" fill="#ff7987"/><rect x="240" y="45" width="22" height="53" fill="#ff7987"/><rect x="296" y="70" width="22" height="28" fill="#ff7987" opacity=".55"/>
+            <path d="M128,105 L160,105" stroke="#c88cff" stroke-width="3" stroke-dasharray="4 3"/>
+            <text x="194" y="133" fill="#c4d3ec" font-family="Segoe UI,sans-serif" font-size="11" text-anchor="middle">Replays your exact jump cadence as rising shock pistons!</text>
+          </g>
+          <!-- Panel 2 -->
+          <g transform="translate(418,14)">
+            <rect width="388" height="145" rx="4" fill="#121e3b" stroke="#75e4ef" stroke-width="1.5"/>
+            <text x="14" y="23" fill="#75e4ef" font-family="Consolas,monospace" font-size="12" font-weight="700">02 / POLARITY FLIP (TRAP → LIFELINE)</text>
+            <rect x="22" y="98" width="64" height="15" fill="#9c561a" stroke="#ffb357"/>
+            <rect x="102" y="50" width="44" height="63" fill="#ff7987" opacity=".82"/>
+            <text x="124" y="43" fill="#ff9ba5" font-family="Consolas,monospace" font-size="10" text-anchor="middle">NORMAL = KILL</text>
+            <line x1="192" y1="36" x2="192" y2="118" stroke="#314973" stroke-dasharray="4 4"/>
+            <rect x="212" y="98" width="64" height="15" fill="#522c7d" stroke="#c88cff"/>
+            <rect x="296" y="40" width="52" height="73" fill="#c88cff" opacity=".32" stroke="#9ded9c" stroke-dasharray="4 3"/>
+            <path d="M322,104V48 M312,60L322,48L332,60" fill="none" stroke="#9ded9c" stroke-width="3"/>
+            <text x="322" y="34" fill="#9ded9c" font-family="Consolas,monospace" font-size="10" text-anchor="middle">SLAM = UPDRAFT!</text>
+            <text x="194" y="133" fill="#c4d3ec" font-family="Segoe UI,sans-serif" font-size="11" text-anchor="middle">Slam-Drop turns a lethal steam jet into a soaring updraft.</text>
+          </g>
+          <!-- Panel 3 -->
+          <g transform="translate(14,174)">
+            <rect width="388" height="145" rx="4" fill="#121e3b" stroke="#ffb357" stroke-width="1.5"/>
+            <text x="14" y="23" fill="#ffb357" font-family="Consolas,monospace" font-size="12" font-weight="700">03 / THE MIMIC HATCH (POCKET 05)</text>
+            <rect x="24" y="88" width="88" height="13" fill="#213858" stroke="#4e7598"/>
+            <rect x="148" y="45" width="52" height="43" fill="#193b42" stroke="#9ded9c" stroke-width="2.5"/>
+            <rect x="142" y="88" width="64" height="10" fill="#9c561a" stroke="#ffb357" stroke-dasharray="4 2"/>
+            <path d="M174,100V122 M166,114L174,122L182,114" fill="none" stroke="#ff7987" stroke-width="2.5"/>
+            <rect x="278" y="72" width="52" height="43" fill="#235754" stroke="#9ded9c" stroke-width="2.5"/>
+            <text x="174" y="38" fill="#ff9ba5" font-family="Consolas,monospace" font-size="10" text-anchor="middle">WIRED TRAPDOOR!</text>
+            <text x="304" y="65" fill="#9ded9c" font-family="Consolas,monospace" font-size="10" text-anchor="middle">REAL EXIT</text>
+            <text x="194" y="135" fill="#c4d3ec" font-family="Segoe UI,sans-serif" font-size="11" text-anchor="middle">Amber cable runs INTO the exit frame—landing drops into a chute.</text>
+          </g>
+          <!-- Panel 4 -->
+          <g transform="translate(418,174)">
+            <rect width="388" height="145" rx="4" fill="#121e3b" stroke="#9ded9c" stroke-width="1.5"/>
+            <text x="14" y="23" fill="#9ded9c" font-family="Consolas,monospace" font-size="12" font-weight="700">04 / FLOOD RESONANCE (WAVE LIFT)</text>
+            <path d="M18,100 Q66,112 106,92 Q150,68 200,96 T370,100 L370,120 L18,120 Z" fill="#1b4470"/>
+            <path d="M18,100 Q66,112 106,92 Q150,68 200,96 T370,100" fill="none" stroke="#75e4ef" stroke-width="2"/>
+            <path d="M82,45V88 M74,78L82,88L90,78" fill="none" stroke="#c88cff" stroke-width="3"/>
+            <rect x="268" y="66" width="38" height="22" rx="2" fill="#ffb357"/>
+            <path d="M287,62V44 M281,50L287,44L293,50" fill="none" stroke="#9ded9c" stroke-width="2.5"/>
+            <text x="287" y="38" fill="#ffe28a" font-family="Consolas,monospace" font-size="10" text-anchor="middle">BUOY LIFTED!</text>
+            <text x="194" y="135" fill="#c4d3ec" font-family="Segoe UI,sans-serif" font-size="11" text-anchor="middle">Slamming shallow spillways sends a wave that raises floating crates.</text>
+          </g>
+        </svg>
+        <figcaption>Four signature twists. Every betrayal obeys an honest visual tell (violet stripes, wired exit hinges, pulley ropes) so deaths feel hilarious and fair.</figcaption>
+      </figure>
+
+      <div class="cards">
+        <article><span class="tag violet">SURPRISE 05</span><h3>Counterweight Refuges</h3><p>A peaceful resting ledge hangs on a visible pulley. Standing still for more than 1.2 s sinks your ledge while hauling up a distant bridge—turning hesitation into a deliberate puzzle tool.</p></article>
+        <article><span class="tag cyan">SURPRISE 06</span><h3>Gravity-Flip Turbine (Pocket 08)</h3><p>Passing through a glowing turbine ring inverts personal gravity. Suddenly your jumps hit <strong>ceiling plates</strong> and upward Slam-Drops invert ceiling vents into downward thrusters.</p></article>
+      </div>
+    </section>
+
+    <!-- 04: 10-POCKET CAMPAIGN -->
+    <section id="route">
+      <p class="eyebrow">04 / LEVEL ARCHITECTURE (10 POCKETS)</p>
+      <h2>Ten pockets. Three districts. One escape.</h2>
+      <p class="lede">Give the player enough room to trust a rule. Then land them in the same shape of obstacle with a thrilling new consequence.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 820 184" role="img" aria-label="Pacing curve across ten pockets in three districts: Intake, Polarity Spillway, and Living Exchange.">
+          <rect width="820" height="184" fill="#0b152e"/>
+          <rect x="28" y="14" width="242" height="136" rx="3" fill="#122345" opacity=".75"/>
+          <rect x="282" y="14" width="250" height="136" rx="3" fill="#1a1d47" opacity=".75"/>
+          <rect x="544" y="14" width="248" height="136" rx="3" fill="#132c3d" opacity=".75"/>
+          <g font-family="Consolas,monospace" font-size="10.5" font-weight="700" text-anchor="middle">
+            <text x="149" y="31" fill="#75e4ef">I · THE INTAKE</text>
+            <text x="407" y="31" fill="#c88cff">II · POLARITY SPILLWAY</text>
+            <text x="668" y="31" fill="#9ded9c">III · LIVING EXCHANGE</text>
+          </g>
+          <path d="M38 128H784M38 94H784M38 60H784" stroke="#29456c" stroke-dasharray="4 7"/>
+          <path d="M60 134L138 110 216 90 314 102 392 66 470 52 572 104 644 62 712 50 770 28V144H60Z" fill="#1a4778" opacity=".6"/>
+          <polyline points="60,134 138,110 216,90 314,102 392,66 470,52 572,104 644,62 712,50 770,28" fill="none" stroke="#ffb357" stroke-width="3.5"/>
+          <g stroke="#0b152e" stroke-width="2">
+            <circle cx="60" cy="134" r="5" fill="#75e4ef"/><circle cx="138" cy="110" r="5" fill="#75e4ef"/><circle cx="216" cy="90" r="5" fill="#75e4ef"/>
+            <circle cx="314" cy="102" r="5" fill="#c88cff"/><circle cx="392" cy="66" r="5" fill="#c88cff"/><circle cx="470" cy="52" r="5" fill="#c88cff"/>
+            <circle cx="572" cy="104" r="5" fill="#9ded9c"/><circle cx="644" cy="62" r="5" fill="#9ded9c"/><circle cx="712" cy="50" r="5" fill="#9ded9c"/><circle cx="770" cy="28" r="6" fill="#ff7987"/>
+          </g>
+          <g fill="#b6c4d8" font-family="Consolas,monospace" font-size="11" text-anchor="middle">
+            <text x="60" y="168">01</text><text x="138" y="168">02</text><text x="216" y="168">03</text>
+            <text x="314" y="168">04</text><text x="392" y="168">05</text><text x="470" y="168">06</text>
+            <text x="572" y="168">07</text><text x="644" y="168">08</text><text x="712" y="168">09</text><text x="770" y="168">10</text>
+          </g>
+        </svg>
+        <figcaption>Intensity rises with breathing pockets at 04 (Polarity introduction) and 07 (Flood Resonance rehearsal) before the final chain.</figcaption>
+      </figure>
+
+      <div class="table"><table><thead><tr><th>Pocket</th><th>First assumption &amp; what breaks it</th><th>Learned mastery answer</th></tr></thead><tbody>
+        <tr><th>01 · Intake Walk</th><td>The big vent looks like background. A harmless puff teaches wire tell, arrival and cooldown.</td><td>Short-hop a low rail; try your first Feather-Step sprint.</td></tr>
+        <tr><th>02 · Switchyard</th><td>Empty ledges fire after you land on Plate A &amp; Plate B.</td><td>Wait safely, or chain Feather-Step + Echo-Dash to clear non-stop.</td></tr>
+        <tr><th>03 · Counterweight</th><td>A calm refuge looks safe to stand on indefinitely.</td><td>Standing sinks it on a pulley, hauling up the exit lift; wall-kick out.</td></tr>
+        <tr><th>04 · Polarity Spillway</th><td>The high exit looks unreachable and the violet vent kills on normal land.</td><td>Slam-Drop (<kbd>↓</kbd>) onto the Violet Plate to invert the jet into an Updraft!</td></tr>
+        <tr><th>05 · Mimic Hatch</th><td>The green exit hatch ahead looks like an easy win.</td><td>An amber wire runs into it—landing drops you into a secret spillway chute.</td></tr>
+        <tr><th>06 · Memory Pistons</th><td>Three purple plates look like ordinary switches.</td><td>They replay your exact 3-landing cadence as shock pistons—sculpt your own gap!</td></tr>
+        <tr><th>07 · Flood Resonance</th><td>Shallow spillway water looks like an instant-death pit.</td><td>Slam-Drop sends a physical wave that lifts floating crates across a gap.</td></tr>
+        <tr><th>08 · Magnetized Dock</th><td>Ceiling pipes look like decoration.</td><td>A turbine ring flips gravity—ceiling plates become your floor!</td></tr>
+        <tr><th>09 · Runback</th><td>Plate A fires behind you; Plate B opens ahead. Backtracking is the trap.</td><td>Commit forward using Ghost-Trail calibration and Echo-Dash.</td></tr>
+        <tr><th>10 · Last Ferry</th><td>Rising flood dynamically rewires the finale deck.</td><td>Chain Feather-Step → Slam-Updraft → Echo-Dash onto the moving ferry.</td></tr>
+      </tbody></table></div>
+
+      <h3>Four sample layouts</h3>
+      <div class="tabs" id="layouts" aria-label="Sample layouts">
+        <a href="#map-switch">02 · Switchyard</a>
+        <a href="#map-polarity">04 · Polarity Spillway</a>
+        <a href="#map-mimic">05 · Mimic Hatch</a>
+        <a href="#map-ferry">10 · Last Ferry</a>
+      </div>
+
+      <article class="layout" id="map-switch" data-layout><h3>02 · Switchyard <span>Playable in Room 1 above</span></h3><figure class="diagram"><svg viewBox="0 0 820 218" role="img" aria-label="Switchyard route across Plate A, Vent, Refuge, Plate B, Shutter, Step, and Hatch."><path d="M0 16h820M0 48h820M0 80h820M0 112h820M0 144h820M0 176h820" stroke="#253b60" stroke-dasharray="3 6"/><path d="M0 187H820V218H0Z" fill="#14294f"/><path d="M0 185H820" stroke="#699dc1" stroke-width="2" stroke-dasharray="16 8 5 4"/><path d="M200 142v21H289.5V119" fill="none" stroke="#ffb357" stroke-width="2" stroke-dasharray="4 3"/><path d="M438.5 130v44H522.5V110" fill="none" stroke="#ffb357" stroke-width="2" stroke-dasharray="4 3"/><path d="M24 148h114v13h-114Z" fill="#264665" stroke="#72a7c3" stroke-width="2"/><text x="81" y="136" fill="#72a7c3" font-family="Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">SPAWN</text><path d="M171 128h58v13h-58Z" fill="#264665" stroke="#ffb357" stroke-width="2"/><text x="200" y="116" fill="#ffb357" font-family="Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">PLATE A</text><path d="M254 105h71v13h-71Z" fill="#264665" stroke="#ff7987" stroke-width="2"/><path d="M279.5 101v-17m10 17v-25m10 25v-17" stroke="#ff7987" stroke-width="3" stroke-dasharray="3 3"/><text x="289.5" y="71" fill="#ff7987" font-family="Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">VENT</text><path d="M343 135h45v13h-45Z" fill="#264665" stroke="#72a7c3" stroke-width="2"/><text x="365.5" y="123" fill="#72a7c3" font-family="Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">REFUGE</text><path d="M410 116h57v13h-57Z" fill="#264665" stroke="#ffb357" stroke-width="2"/><text x="438.5" y="104" fill="#ffb357" font-family="Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">PLATE B</text><path d="M492 96h61v13h-61Z" fill="#264665" stroke="#ff7987" stroke-width="2"/><text x="522.5" y="84" fill="#ff7987" font-family="Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">SHUTTER</text><path d="M577 129h44v13h-44Z" fill="#264665" stroke="#72a7c3" stroke-width="2"/><text x="599" y="117" fill="#72a7c3" font-family="Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">STEP</text><path d="M643 109h152v13h-152Z" fill="#264665" stroke="#9ded9c" stroke-width="2"/><path d="M707 108v-23h24v23" fill="none" stroke="#9ded9c" stroke-width="3"/><text x="719" y="75" fill="#9ded9c" font-family="Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">HATCH</text><text x="28" y="205" fill="#9db6d4" font-family="Consolas,monospace" font-size="12" font-weight="700">FLOOD</text></svg><figcaption>Supports classic cautious timing AND aggressive Feather-Step / Echo-Dash speedrun lines.</figcaption></figure></article>
+
+      <article class="layout" id="map-polarity" data-layout><h3>04 · Polarity Spillway <span>Playable in Room 2 above</span></h3><figure class="diagram"><svg viewBox="0 0 820 218" role="img" aria-label="Polarity Spillway route showing Violet Plate wired to a Polarity Vent that becomes an Updraft on Slam-Drop to reach the high Hatch."><path d="M0 16h820M0 48h820M0 80h820M0 112h820M0 144h820M0 176h820" stroke="#253b60" stroke-dasharray="3 6"/><path d="M0 187H820V218H0Z" fill="#14294f"/><path d="M250 156v20H415V152" fill="none" stroke="#c88cff" stroke-width="2.5" stroke-dasharray="5 3"/><rect x="24" y="148" width="124" height="13" fill="#264665" stroke="#72a7c3" stroke-width="2"/><rect x="198" y="142" width="104" height="13" fill="#4f297a" stroke="#c88cff" stroke-width="2"/><rect x="364" y="142" width="102" height="13" fill="#264665" stroke="#c88cff" stroke-width="2"/><rect x="374" y="42" width="82" height="100" fill="#c88cff" opacity=".24" stroke="#9ded9c" stroke-dasharray="4 4"/><path d="M415 130V54 M405 66L415 54L425 66" fill="none" stroke="#9ded9c" stroke-width="3"/><rect x="518" y="106" width="80" height="13" fill="#264665" stroke="#72a7c3" stroke-width="2"/><rect x="640" y="68" width="154" height="13" fill="#264665" stroke="#9ded9c" stroke-width="2"/><g font-family="Consolas,monospace" font-size="12" font-weight="700" text-anchor="middle"><text x="86" y="136" fill="#72a7c3">SPAWN</text><text x="250" y="130" fill="#c88cff">VIOLET PLATE (SLAM ↓)</text><text x="415" y="34" fill="#9ded9c">INVERTED UPDRAFT</text><text x="558" y="94" fill="#72a7c3">STEP</text><text x="717" y="56" fill="#9ded9c">HIGH HATCH</text></g></svg><figcaption>Teaches Polarity Inversion: Slam-Dropping the Violet Plate turns the lethal vent into a soaring updraft column.</figcaption></figure></article>
+
+      <article class="layout" id="map-mimic" data-layout><h3>05 · Mimic Hatch <span>Signature mid-game twist</span></h3><figure class="diagram"><svg viewBox="0 0 820 218" role="img" aria-label="Mimic Hatch blueprint showing wired green trapdoor exit dropping to a lower Memory Plate route and real exit."><path d="M0 16h820M0 48h820M0 80h820M0 112h820M0 144h820M0 176h820" stroke="#253b60" stroke-dasharray="3 6"/><rect x="24" y="92" width="124" height="13" fill="#264665" stroke="#72a7c3" stroke-width="2"/><rect x="200" y="92" width="116" height="13" fill="#7a4218" stroke="#ffb357" stroke-width="2" stroke-dasharray="4 2"/><rect x="234" y="52" width="48" height="40" fill="#193b42" stroke="#9ded9c" stroke-width="2"/><path d="M258 108V154 M250 144L258 154L266 144" fill="none" stroke="#ff7987" stroke-width="3"/><rect x="200" y="166" width="214" height="13" fill="#264665" stroke="#72a7c3" stroke-width="2"/><rect x="464" y="144" width="108" height="13" fill="#4f297a" stroke="#c88cff" stroke-width="2"/><rect x="624" y="122" width="168" height="13" fill="#264665" stroke="#9ded9c" stroke-width="2"/><g font-family="Consolas,monospace" font-size="12" font-weight="700" text-anchor="middle"><text x="86" y="80" fill="#72a7c3">SPAWN</text><text x="258" y="42" fill="#ff9ba5">MIMIC HATCH (WIRED)</text><text x="307" y="154" fill="#72a7c3">SPILLWAY CHUTE</text><text x="518" y="132" fill="#c88cff">MEMORY PLATE</text><text x="708" y="110" fill="#9ded9c">TRUE EXIT</text></g></svg><figcaption>The amber wire into the first green hatch warns observant players—landing drops you cleanly into the second half of the room.</figcaption></figure></article>
+
+      <article class="layout" id="map-ferry" data-layout><h3>10 · Last Ferry <span>Dynamic rewiring finale</span></h3><figure class="diagram"><svg viewBox="0 0 820 218" role="img" aria-label="Last Ferry finale across Gate, Feather Plate, Violet Slam Plate, Updraft, Echo-Dash gap, and moving Ferry."><path d="M0 16h820M0 48h820M0 80h820M0 112h820M0 144h820M0 176h820" stroke="#253b60" stroke-dasharray="3 6"/><path d="M0 185H820V218H0Z" fill="#14294f"/><rect x="24" y="148" width="90" height="13" fill="#264665" stroke="#72a7c3" stroke-width="2"/><rect x="150" y="130" width="76" height="13" fill="#7a4218" stroke="#ffb357" stroke-width="2"/><rect x="266" y="112" width="80" height="13" fill="#4f297a" stroke="#c88cff" stroke-width="2"/><rect x="386" y="92" width="84" height="13" fill="#264665" stroke="#9ded9c" stroke-width="2"/><rect x="512" y="78" width="94" height="13" fill="#264665" stroke="#72a7c3" stroke-width="2"/><rect x="668" y="106" width="124" height="15" fill="#264665" stroke="#9ded9c" stroke-width="2.5"/><g font-family="Consolas,monospace" font-size="12" font-weight="700" text-anchor="middle"><text x="69" y="136" fill="#72a7c3">GATE</text><text x="188" y="118" fill="#ffb357">FEATHER</text><text x="306" y="100" fill="#c88cff">SLAM ↓</text><text x="428" y="80" fill="#9ded9c">UPDRAFT</text><text x="559" y="66" fill="#72a7c3">ECHO-DASH</text><text x="730" y="94" fill="#9ded9c">MOVING FERRY</text></g></svg><figcaption>Rising water demands one fluid mastery phrase combining every verb learned across the facility.</figcaption></figure></article>
+    </section>
+
+    <!-- 05: PIXEL ART & HUD -->
+    <section id="art">
+      <p class="eyebrow">05 / VISUAL DIRECTION (PRESERVED PIXEL-ART IDENTITY)</p>
+      <h2>Hard-edged pixels. Big silhouettes.</h2>
+      <p class="lede">True 2D side view. Match every jump against the exact pixel edge of a platform. High-resolution pixel art at 640×360 virtual resolution scaled cleanly at 2×/3× integer output, paired with native-resolution crisp HUD text.</p>
+      <div class="palette">
+        <div style="--color:#080e24">Ink shaft<br>#080E24</div>
+        <div style="--color:#203a68">Blue steel<br>#203A68</div>
+        <div style="--color:#4e7598">Walk edge<br>#4E7598</div>
+        <div style="--color:#75e4ef">Courier<br>#75E4EF</div>
+        <div style="--color:#ffb357">Wire tell<br>#FFB357</div>
+        <div style="--color:#c88cff">Polarity<br>#C88CFF</div>
+        <div style="--color:#ff6272">Hazard<br>#FF6272</div>
+        <div style="--color:#9ded9c">Exit / Lift<br>#9DED9C</div>
+      </div>
+      <div class="cards">
+        <article><h3>Scale &amp; lighting</h3><p>Author world at 640×360 virtual pixels using 16 px ceramic-steel tiles. Clean integer 2× (720p) or 3× (1080p) output with nearest sampling. Godot uses a fixed-resolution <code>SubViewport</code> for the pixel world and a native-resolution <code>CanvasLayer</code> for HUD and Ghost-Trail cause receipts.</p></article>
+        <article><h3>Character &amp; diegetic pips</h3><p>20×24 cyan rain-courier sprite with oversized hood and trailing coat (10×14 px effective hitbox). An orbiting 3×3 violet pixel diamond signals <strong>Echo-Dash ready</strong>; a pale cyan heel-glint signals <strong>Feather-Step active</strong>.</p></article>
+      </div>
+      <figure class="diagram"><svg viewBox="0 0 800 256" role="img" aria-label="Two HUD wireframes: live view with Echo-Dash pip and defeat view with Ghost-Trail dotted arc and failure cause line.">
+        <g fill="#142747" stroke="#41648d"><rect x="14" y="14" width="374" height="226" rx="4"/><rect x="411" y="14" width="374" height="226" rx="4"/></g>
+        <g fill="#0b142a" stroke="#41648d"><path d="M14 54H388V198H14Z"/><path d="M411 54H785V198H411Z"/></g>
+        <g fill="#273e64"><path d="M38 148h99v18H38zm114-17h61v18h-61zm76-22h59v18h-59zm76 17h58v18h-58z"/><path d="M435 148h99v18h-99zm114-17h61v18h-61zm76-22h59v18h-59zm76 17h58v18h-58z"/></g>
+        <g stroke="#759dc3" stroke-width="2"><path d="M38 148h99m15-17h61m15-22h59m17 17h58"/><path d="M435 148h99m15-17h61m15-22h59m17 17h58"/></g>
+        <g stroke="#ffb357" stroke-width="2" fill="none"><path d="M152 131h61m-31 17v25h75v-46"/><path d="M549 131h61m-32 17v25h75v-46"/></g>
+        <g fill="#75e4ef"><path d="M178 118h11v13h-11z"/><path d="M443 135h11v13h-11z"/></g>
+        <circle cx="168" cy="113" r="3" fill="#c88cff"/>
+        <!-- Ghost Trail arc on right -->
+        <path d="M452 142 Q510 88 575 124 Q618 90 652 104" fill="none" stroke="#c88cff" stroke-width="2" stroke-dasharray="4 4"/>
+        <rect x="632" y="74" width="46" height="35" fill="#f5707b" opacity=".83"/>
+        <g fill="#d6e4fc" font-family="Consolas,monospace" font-size="13" font-weight="700"><text x="27" y="39">SWITCHYARD</text><text x="267" y="39">ATTEMPT 1</text><text x="424" y="39">SWITCHYARD · GHOST ON</text><text x="684" y="39">ATTEMPT 2</text><text x="27" y="224">SHIFT FEATHER · ↓ SLAM · X DASH</text><text x="424" y="224" fill="#ffadb5">STEAM JET · FROM PLATE A</text></g>
+      </svg><figcaption>HUD keeps attempt count and cause receipt outside the pixel playfield. Ghost-Trail overlays your previous failed trajectory cleanly on respawn.</figcaption></figure>
+    </section>
+
+    <!-- 06: FEEL, VFX & AUDIO -->
+    <section id="feel">
+      <p class="eyebrow">06 / FEEL, VFX AND AUDIO</p>
+      <h2>Fast input. Crisp pixel consequences.</h2>
+      <div class="cue-row" aria-label="Test synthesized SFX cues">
+        <button type="button" data-cue="feather">♪ Feather-Step</button>
+        <button type="button" data-cue="land">♪ Normal Land</button>
+        <button type="button" data-cue="slam">♪ Slam-Drop</button>
+        <button type="button" data-cue="dash">♪ Echo-Dash</button>
+        <button type="button" data-cue="updraft">♪ Polarity Updraft</button>
+        <button type="button" data-cue="clear">♪ Hatch Clear</button>
+      </div>
+      <div class="table"><table><thead><tr><th>Event</th><th>Pixel VFX response</th><th>Audio response</th></tr></thead><tbody>
+        <tr><th>Feather-Step</th><td>Soft cyan sole-ripple (3 px), zero camera shake, 72-tick slow cyan cable packet.</td><td>High glassy bell-tick + gentle ascending sine pulse.</td></tr>
+        <tr><th>Normal landing</th><td>60 ms compress-and-settle at feet; 42-tick amber pixel cluster along cable.</td><td>Soft metal click with pitch variation + narrow rising chirp.</td></tr>
+        <tr><th>Slam-Drop</th><td>White 8 px downward trail, 6–8 square motes, 2 px camera nudge, 2-tick pose hold, 24-tick overclocked packet.</td><td>Heavy metal clack + double-time forwarding ping.</td></tr>
+        <tr><th>Echo-Dash</th><td>3-frame cyan smear + dithered violet phantom silhouette that falls straight down onto plates.</td><td>Crisp phase-whoosh followed by a hollow phantom thud on plate impact.</td></tr>
+        <tr><th>Polarity Flip</th><td>Vent border flashes violet-to-green; rising pixel chevrons replace red steam core.</td><td>Inverted turbine spool-up + harmonic lift swell.</td></tr>
+        <tr><th>Death &amp; retry</th><td>2-tick pose hold + 76 ms pixel disassembly; instant 150 ms auto-reset with Ghost-Trail. Music never restarts.</td><td>Dry pop for strike, low cut for flood, muted rewind click on reset.</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <!-- 07: GODOT IMPLEMENTATION -->
+    <section id="godot">
+      <p class="eyebrow">07 / TECHNICAL BLUEPRINT (GODOT 4.7.2)</p>
+      <h2>Fixed 60 Hz tick. Zero ambiguity.</h2>
+      <p class="lede">Typed GDScript, fixed 60 Hz physics tick, 640×360 pixel-perfect <code>SubViewport</code>, and authored Resources for all 10 pockets.</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 820 156" role="img" aria-label="Fixed 60 Hz Godot tick order: Input Edges, ImpactScheduler, Move and Slide, Echo Ghosts, Swept Hazards and Updrafts, Pixel Viewport and Ghost Trail.">
+          <rect width="820" height="156" fill="#0b152e"/>
+          <defs><marker id="tarr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#ffb357"/></marker></defs>
+          <g fill="#142345" stroke="#476ba3" stroke-width="1.5">
+            <rect x="18" y="40" width="132" height="58" rx="4"/>
+            <rect x="178" y="40" width="142" height="58" rx="4"/>
+            <rect x="348" y="40" width="142" height="58" rx="4"/>
+            <rect x="518" y="40" width="132" height="58" rx="4"/>
+            <rect x="678" y="40" width="124" height="58" rx="4" stroke="#c88cff"/>
+          </g>
+          <g stroke="#ffb357" stroke-width="2" marker-end="url(#tarr)">
+            <line x1="150" y1="69" x2="176" y2="69"/><line x1="320" y1="69" x2="346" y2="69"/><line x1="490" y1="69" x2="516" y2="69"/><line x1="650" y1="69" x2="676" y2="69"/>
+          </g>
+          <g font-family="Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">
+            <text x="84" y="64" fill="#75e4ef">1. INPUT EDGES</text><text x="84" y="81" fill="#a8bede" font-size="9.5">Jump/Feather/Slam/Dash</text>
+            <text x="249" y="64" fill="#ffb357">2. SCHEDULER</text><text x="249" y="81" fill="#a8bede" font-size="9.5">72t/42t/24t + Polarity</text>
+            <text x="419" y="64" fill="#9ded9c">3. MOVE &amp; GHOSTS</text><text x="419" y="81" fill="#a8bede" font-size="9.5">CharacterBody2D + Echo</text>
+            <text x="584" y="64" fill="#ff7987">4. SWEPT CHECKS</text><text x="584" y="81" fill="#a8bede" font-size="9.5">Hazards / Updraft / Flood</text>
+            <text x="740" y="64" fill="#c88cff">5. PIXEL VIEW</text><text x="740" y="81" fill="#a8bede" font-size="9.5">640×360 + Ghost Trail</text>
+          </g>
+          <text x="410" y="132" fill="#9fb5d9" font-family="Consolas,monospace" font-size="11" text-anchor="middle">DETERMINISTIC 60 Hz CONTRACT · IDENTICAL JUMP ARCS AT ANY MONITOR REFRESH RATE</text>
+        </svg>
+        <figcaption>Authoritative tick pipeline. Animation callbacks never decide hitboxes or wire timing.</figcaption>
+      </figure>
+      <pre>res://app/Main.tscn (Node)
+├─ RunDirector (Node)               attempt serial, GhostRecorder, instant reset
+├─ WorldViewport (SubViewport)      640 × 360 pixel world, nearest scaling
+│  └─ PocketHost (Node2D)
+│     └─ Pocket (Node2D)
+│        ├─ Collision (TileMapLayer + StaticBody2D)
+│        ├─ Player (CharacterBody2D + 20×24 sprite + EchoDash)
+│        ├─ DeviceRoot (Node2D)      plates, wires, vents, Polarity, Memory, lifts
+│        ├─ ImpactScheduler (Node)  fixed tick (72t / 42t / 24t) + polarity state
+│        ├─ GhostTrail (Line2D)     dotted playback of previous attempt
+│        ├─ Hazards (Node2D)         swept hit rectangles, updrafts, flood waves
+│        └─ PlainFX (Node2D)         keyed by attempt serial
+└─ Screens (CanvasLayer)            native crisp HUD, pause, failure receipt
+
+Autoloads: ProfileStore, AudioDirector
+Resources: PocketSpec, DeviceSpec, LinkSpec, MotionTuning</pre>
+    </section>
+
+    <!-- 08: ROADMAP -->
+    <section id="roadmap">
+      <p class="eyebrow">08 / BUILD AND QUALITY GATES</p>
+      <h2>Prove the feel. Prove the twists. Build the escape.</h2>
+      <ol class="road">
+        <li><strong>Greybox the expanded controller &amp; Ghost-Trail.</strong> Lock Jump, Feather-Step, Slam-Drop, Echo-Dash, Wall-Cling and &lt;150 ms reset in Godot 4.7.2.</li>
+        <li><strong>Prove Polarity &amp; Memory surprises.</strong> Build Switchyard (02) and Polarity Spillway (04) with deterministic fixed-tick traces verifying 72t / 42t / 24t + Updraft inversion.</li>
+        <li><strong>Finish the high-res pixel presentation room.</strong> Lock 640×360 SubViewport scaling, native HUD, controller glyphs, and 128 BPM adaptive stems.</li>
+        <li><strong>Link the 10-pocket campaign &amp; blind playtest.</strong> Build Mimic Hatch (05), Memory Pistons (06), Flood Resonance (07), Magnetized Dock (08), and Last Ferry (10). Blind-test with 8 fresh players—target 7/8 grinning at the Polarity Flip and Mimic Hatch.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+</main>
+<footer><span>FALLPRINT · DESIGN BLUEPRINT v3</span><a href="#top">Back to top ↑</a></footer>
+
+<script>(() => {
+  "use strict";
+  const canvas = document.querySelector("#game");
+  const ctx = canvas.getContext("2d");
+  const cover = document.querySelector("#cover-art");
+  const startButton = document.querySelector("#start");
+  const pauseButton = document.querySelector("#pause-button");
+  const ghostButton = document.querySelector("#ghost-button");
+  const muteButton = document.querySelector("#mute-button");
+  const pauseNote = document.querySelector("#pause-note");
+  const status = document.querySelector("#game-status");
+  const counter = document.querySelector("#counter");
+  const roomButtons = [...document.querySelectorAll("[data-room]")];
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const W = 640, H = 288, dt = 1 / 60;
+
+  // Web Audio SFX (subtle, punchy, toggleable)
+  let audioCtx = null;
+  let muted = false;
+  function tone(f1, f2, dur, type = "triangle", vol = 0.11) {
+    if (muted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(35, f2), now + dur);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    } catch {}
+  }
+  const SFX = {
+    jump: () => tone(240, 450, 0.08, "triangle", 0.09),
+    feather: () => tone(520, 760, 0.11, "sine", 0.08),
+    land: () => tone(155, 92, 0.07, "triangle", 0.09),
+    slam: () => { tone(175, 55, 0.15, "sawtooth", 0.13); tone(420, 840, 0.13, "triangle", 0.08); },
+    dash: () => tone(360, 890, 0.10, "sine", 0.10),
+    updraft: () => tone(310, 650, 0.20, "sine", 0.10),
+    dead: () => tone(200, 60, 0.16, "sawtooth", 0.12),
+    clear: () => { tone(523, 523, 0.14, "triangle", 0.11); setTimeout(() => tone(659, 784, 0.26, "triangle", 0.12), 85); }
+  };
+
+  // Two rooms rendered in the EXACT original pixel-art engine
+  const ROOMS = [
+    {
+      name: "Switchyard",
+      spawn: { x: 58, y: 223 },
+      exit: { x: 586, y: 151, floorY: 185, minX: 592 },
+      solids: [
+        { x: 0, w: 104, y: 223 },
+        { x: 134, w: 53, y: 202, key: "vent", plate: "amber" },
+        { x: 211, w: 63, y: 181 },
+        { x: 292, w: 41, y: 209 },
+        { x: 353, w: 51, y: 193, key: "shutter", plate: "amber" },
+        { x: 428, w: 53, y: 176 },
+        { x: 503, w: 38, y: 205 },
+        { x: 556, w: 84, y: 185 }
+      ],
+      wires: {
+        vent: { points: [[160,213],[160,246],[244,246],[244,194]], active: 24, label: "Steam jet", source: "Plate A", type: "vent", box: { x: 218, y: 133, w: 48, h: 48 }, base: { x: 216, y: 173, w: 52 } },
+        shutter: { points: [[378,205],[378,232],[437,232],[437,180]], active: 18, label: "Shutter sweep", source: "Plate B", type: "shutter", baseX: 461, y: 147, w: 15, h: 56 }
+      }
+    },
+    {
+      name: "Polarity Spillway",
+      spawn: { x: 54, y: 225 },
+      exit: { x: 572, y: 70, floorY: 104, minX: 568 },
+      solids: [
+        { x: 0, w: 112, y: 225 },
+        { x: 148, w: 74, y: 212, key: "pvent", plate: "violet" },
+        { x: 266, w: 74, y: 212 },
+        { x: 392, w: 62, y: 156 },
+        { x: 512, w: 128, y: 104 }
+      ],
+      wires: {
+        pvent: { points: [[185,223],[185,252],[303,252],[303,218]], active: 36, label: "Polarity vent", source: "Violet Plate", type: "polarity_vent", box: { x: 274, y: 86, w: 58, h: 126 }, base: { x: 272, y: 204, w: 62 } }
+      }
+    }
+  ];
+
+  const KEYS = {
+    ArrowLeft: "left", KeyA: "left",
+    ArrowRight: "right", KeyD: "right",
+    Space: "jump", ArrowUp: "jump", KeyW: "jump",
+    ArrowDown: "drop", KeyS: "drop",
+    ShiftLeft: "feather", ShiftRight: "feather",
+    KeyX: "dash", KeyC: "dash",
+    KeyR: "restart", KeyG: "ghost", KeyM: "mute", Escape: "pause"
+  };
+
+  const held = new Set(), pressed = new Set(), touch = new Map();
+  let roomIdx = 0;
+  let showGhost = true;
+  let lastGhost = [];
+  let run = newAttempt();
+  let mode = "ready", resumeMode = "live", count = 1, frameTime = null, carry = 0;
+
+  function curRoom() { return ROOMS[roomIdx]; }
+
+  function newAttempt() {
+    const r = curRoom();
+    const pulse = {};
+    for (const k of Object.keys(r.wires)) pulse[k] = null;
+    return {
+      clock: 0, x: r.spawn.x, y: r.spawn.y, vx: 0, vy: 0, face: 1,
+      ground: true, grace: 6, buffer: 0, dropped: false,
+      canDash: true, dashTimer: 0, echoGhosts: [],
+      pulse, dead: 0, fault: null, clear: false, landed: -100, impact: null, trace: []
+    };
+  }
+
+  function moveToward(a, b, stepVal) { return a < b ? Math.min(a + stepVal, b) : Math.max(a - stepVal, b); }
+
+  function fire(s, key, weight) {
+    const r = curRoom();
+    if (s.pulse[key] && s.clock < s.pulse[key].cool) return;
+    const delay = weight === "slam" ? 24 : (weight === "feather" ? 72 : 42);
+    const inverted = (weight === "slam" && r.wires[key].type === "polarity_vent");
+    const dur = inverted ? 96 : r.wires[key].active;
+    s.pulse[key] = { at: s.clock, due: s.clock + delay, end: s.clock + delay + dur, cool: s.clock + delay + dur + 10, weight, inverted };
+    s.impact = { key, weight, inverted };
+  }
+
+  function phase(s, key) {
+    const p = s.pulse[key];
+    if (!p || s.clock >= p.cool) return "idle";
+    if (s.clock < p.due - 9) return "travel";
+    if (s.clock < p.due) return "armed";
+    if (s.clock < p.end) return "active";
+    return "cool";
+  }
+
+  function hazard(s, key) {
+    const w = curRoom().wires[key];
+    if (w.type === "vent" || w.type === "polarity_vent") return w.box;
+    const p = s.pulse[key];
+    const offset = p ? Math.max(0, Math.min(17, s.clock - p.due)) : 0;
+    return { x: Math.round(w.baseX - 49 * offset / 17), y: w.y, w: w.w, h: w.h };
+  }
+
+  function sweptHits(x0, y0, x1, y1, box) {
+    let entry = 0, exit = 1;
+    for (const [origin, delta, low, high] of [[x0, x1 - x0, box.x - 5, box.x + box.w + 5], [y0, y1 - y0, box.y, box.y + box.h + 14]]) {
+      if (delta === 0) {
+        if (origin <= low || origin >= high) return false;
+      } else {
+        const a = (low - origin) / delta, b = (high - origin) / delta;
+        entry = Math.max(entry, Math.min(a, b));
+        exit = Math.min(exit, Math.max(a, b));
+        if (entry >= exit) return false;
+      }
+    }
+    return true;
+  }
+
+  function fail(s, key) {
+    s.fault = key;
+    s.dead = 9;
+    lastGhost = s.trace.slice();
+    SFX.dead();
+  }
+
+  function step(s, input) {
+    if (s.fault) { s.dead -= 1; return; }
+    if (s.clear) return;
+    const r = curRoom();
+    s.clock += 1;
+    s.impact = null;
+    if (s.clock % 2 === 0) s.trace.push({ x: s.x, y: s.y });
+
+    const x0 = s.x, y0 = s.y, grounded = s.ground;
+    const dir = Number(input.right) - Number(input.left);
+    if (dir) s.face = dir;
+    if (input.jump) s.buffer = 6;
+    if (s.ground) { s.grace = 6; s.canDash = true; }
+
+    // Echo-Dash (mid-air horizontal burst + phantom footprint)
+    if (input.dash && !s.ground && s.canDash && s.dashTimer <= 0) {
+      s.canDash = false;
+      s.dashTimer = 8;
+      s.dropped = false;
+      s.vy = 0;
+      s.vx = s.face * 290;
+      s.echoGhosts.push({ x: s.x, y: s.y, vy: 210, life: 42, triggered: false });
+      SFX.dash();
+    }
+
+    if (s.dashTimer > 0) {
+      s.dashTimer -= 1;
+    } else {
+      const accel = grounded ? (dir ? 1550 : 2100) : (dir ? 1150 : 340);
+      s.vx = moveToward(s.vx, 124 * dir, accel * dt);
+      let jumped = false;
+      if (s.buffer > 0 && (s.ground || s.grace > 0)) {
+        s.vy = -284;
+        s.ground = false;
+        s.grace = 0;
+        s.buffer = 0;
+        s.dropped = false;
+        jumped = true;
+        SFX.jump();
+      } else if (s.buffer > 0) s.buffer -= 1;
+      if (!s.ground && s.grace > 0) s.grace -= 1;
+      if (!jumped && input.drop && !s.ground && !s.dropped) {
+        s.vy = Math.max(s.vy, 270);
+        s.dropped = true;
+        s.grace = 0;
+      }
+      if (!input.holdJump && s.vy < -118 && !jumped) s.vy = -118;
+      const fallCap = (input.feather && !s.dropped && s.vy > 0) ? 135 : 344;
+      s.vy = Math.min(fallCap, s.vy + (s.vy < 0 ? 930 : 1500) * dt);
+    }
+
+    s.x = Math.max(7, Math.min(633, s.x + s.vx * dt));
+    s.y += s.vy * dt;
+    s.ground = false;
+
+    let contacted;
+    if (s.vy >= 0) {
+      for (const floor of r.solids) {
+        if (s.x + 3 <= floor.x || s.x - 3 >= floor.x + floor.w || y0 > floor.y || s.y < floor.y) continue;
+        if (!contacted || floor.y < contacted.y) contacted = floor;
+      }
+    }
+    if (contacted) {
+      s.y = contacted.y;
+      s.vy = 0;
+      s.ground = true;
+    }
+
+    // Echo-Dash phantom footprints fall and trigger plates below
+    for (const g of s.echoGhosts) {
+      g.life -= 1;
+      if (!g.triggered) {
+        const gy0 = g.y;
+        g.y += g.vy * dt;
+        for (const floor of r.solids) {
+          if (g.x >= floor.x && g.x <= floor.x + floor.w && gy0 <= floor.y && g.y >= floor.y) {
+            g.y = floor.y;
+            g.triggered = true;
+            if (floor.key) fire(s, floor.key, "normal");
+            SFX.land();
+            break;
+          }
+        }
+      }
+    }
+    s.echoGhosts = s.echoGhosts.filter(g => g.life > 0 && g.y < H);
+
+    // Swept lethal & inverted updraft checks
+    for (const key of Object.keys(r.wires)) {
+      if (phase(s, key) !== "active") continue;
+      const now = hazard(s, key);
+      const previous = key === "shutter" && s.clock > s.pulse[key].due ? { ...now, x: now.x + 3, w: now.w } : now;
+      if (sweptHits(x0, y0, s.x, s.y, { ...now, w: Math.max(now.w, previous.x - now.x + previous.w) })) {
+        if (s.pulse[key].inverted) {
+          s.vy = Math.max(-320, s.vy - 34);
+          s.ground = false;
+          s.canDash = true;
+          if (s.clock % 10 === 0) SFX.updraft();
+        } else {
+          fail(s, key);
+          return;
+        }
+      }
+    }
+    if (s.y > 270) { fail(s, "water"); return; }
+
+    if (contacted && !grounded) {
+      s.landed = s.clock;
+      const weight = s.dropped ? "slam" : (input.feather ? "feather" : "normal");
+      if (weight === "slam") SFX.slam();
+      else if (weight === "feather") SFX.feather();
+      else SFX.land();
+      if (contacted.key) fire(s, contacted.key, weight);
+      s.dropped = false;
+    }
+    if (s.ground && s.y === r.exit.floorY && s.x >= r.exit.minX) {
+      s.clear = true;
+      SFX.clear();
+    }
+  }
+
+  function writeStatus(line, state = "live") {
+    status.textContent = line;
+    status.dataset.state = state;
+  }
+
+  function setMode(next) {
+    mode = next;
+    canvas.dataset.mode = mode;
+    startButton.hidden = !["ready", "clear"].includes(mode);
+    startButton.textContent = mode === "clear" ? "Play again" : "Play room";
+    pauseButton.disabled = !["live", "pause", "dead"].includes(mode);
+    pauseButton.textContent = mode === "pause" ? "Resume" : "Pause";
+    pauseNote.hidden = mode !== "pause";
+  }
+
+  function reset(manual = false, focus = false) {
+    if (mode === "clear" || mode === "ready") count = 1;
+    else count += 1;
+    run = newAttempt();
+    pressed.clear();
+    if (manual) held.clear();
+    counter.textContent = "Attempt " + count;
+    setMode("live");
+    if (manual) {
+      writeStatus(roomIdx === 0
+        ? "Find the hatch. Try Feather-Step (Shift), Slam-Drop (↓), or Echo-Dash (X)."
+        : "Polarity Spillway: Slam-Drop (↓) onto the Violet Plate to invert the vent into an Updraft!");
+    }
+    if (focus) canvas.focus({ preventScroll: true });
+  }
+
+  function switchRoom(idx) {
+    roomIdx = idx;
+    lastGhost = [];
+    count = 1;
+    roomButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
+    run = newAttempt();
+    counter.textContent = "Attempt 1";
+    setMode("ready");
+    writeStatus(idx === 0
+      ? "Switchyard loaded. Click Play or press a movement key."
+      : "Polarity Spillway loaded. Slam-Drop (↓) on the Violet Plate to turn the lethal jet into an Updraft!", "ready");
+  }
+
+  function togglePause(focus = false) {
+    if (mode === "pause") {
+      setMode(resumeMode);
+      if (focus) canvas.focus({ preventScroll: true });
+    } else if (mode === "live" || mode === "dead") {
+      resumeMode = mode;
+      setMode("pause");
+      held.clear(); touch.clear(); pressed.clear();
+    }
+  }
+
+  function inputSnapshot() {
+    const down = k => held.has(k) || [...touch.values()].includes(k);
+    const inp = {
+      left: down("left"), right: down("right"),
+      jump: pressed.has("jump"), holdJump: down("jump"),
+      drop: pressed.has("drop"), feather: down("feather"), dash: pressed.has("dash")
+    };
+    pressed.clear();
+    return inp;
+  }
+
+  function update() {
+    if (mode === "live") {
+      step(run, inputSnapshot());
+      if (run.fault) {
+        setMode("dead");
+        const r = curRoom();
+        if (run.fault === "water") {
+          writeStatus("Floodwater caught you. Ghost-Trail saved for next try.", "dead");
+        } else {
+          const w = r.wires[run.fault];
+          const extra = w.type === "polarity_vent" ? " Slam-Drop (↓) on the Violet Plate to flip it into an Updraft!" : " Try Feather-Step (Shift) to delay it, or Echo-Dash (X).";
+          writeStatus(w.label + " caught you. Signal from " + w.source + "." + extra, "dead");
+        }
+      } else if (run.clear) {
+        setMode("clear");
+        held.clear(); pressed.clear();
+        writeStatus(curRoom().name + " cleared in " + count + (count === 1 ? " attempt." : " attempts."), "clear");
+      } else if (run.impact && status.dataset.state !== "dead") {
+        const { key, weight, inverted } = run.impact;
+        const w = curRoom().wires[key];
+        if (inverted) writeStatus("POLARITY FLIP! " + w.source + " inverted the vent into a safe Updraft!", "clear");
+        else writeStatus(w.source + " sent a " + weight + " pulse (" + (weight === "slam" ? "24t" : weight === "feather" ? "72t" : "42t") + ") to " + w.label.toLowerCase() + ".");
+      }
+    } else if (mode === "dead") {
+      step(run, {});
+      if (run.dead <= 0) reset();
+    }
+  }
+
+  // =========================================================================
+  // EXACT ORIGINAL HIGH-RES PIXEL-ART RENDERER (Enhanced for v3 mechanics)
+  // =========================================================================
+  const R = (g, color, x, y, w, h) => { g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const text = (g, color, value, x, y, size = 10) => { g.fillStyle = color; g.font = "bold " + size + "px monospace"; g.fillText(value, x, y); };
+  const shades = ["#75e4ef", "#4b9fba", "#327b9e", "#a7f4f4"];
+
+  function paintShaft(g) {
+    for (let i = 0; i < 8; i += 1) R(g, ["#080f26", "#0a132b", "#0d1933", "#101f3a", "#132644", "#172c4c", "#1b3150", "#1b3454"][i], 0, i * 36, W, 36);
+    for (const [x, y, w] of [[22, 77, 56], [100, 56, 55], [194, 59, 44], [250, 34, 86], [353, 62, 41], [416, 70, 63], [538, 44, 56]]) {
+      R(g, "#154067", x, y, w, 130);
+      R(g, "#1c4a72", x + 3, y + 3, 2, 117);
+      R(g, "#245174", x + w - 8, y + 8, 4, 117);
+      R(g, "#102b4b", x, y + w / 3, w, 2);
+      for (let j = 0; j < 5; j += 1) {
+        R(g, j % 3 ? "#284e71" : "#456185", x + 10, y + 17 + j * 16, 4, 5);
+        R(g, "#1c3c60", x + w - 16, y + 17 + j * 16, 7, 2);
+      }
+    }
+    for (const x of [0, 132, 297, 491, 620]) {
+      R(g, "#0c1a33", x, 0, 19, 274);
+      R(g, "#1a3454", x + 1, 0, 3, 265);
+      R(g, "#122643", x + 14, 0, 2, 273);
+      for (let y = 18; y < 260; y += 43) R(g, "#294565", x + 5, y, 5, 3);
+    }
+    for (const y of [19, 89, 155, 252]) {
+      R(g, "#132a4d", 0, y, W, 5);
+      R(g, "#25466a", 0, y, W, 1);
+      for (let x = 7; x < 625; x += 40) R(g, "#25466a", x, y - 2, 2, 9);
+    }
+    for (const [x, y] of [[58, 49], [172, 98], [323, 79], [466, 107], [558, 57]]) {
+      R(g, "#1e4b74", x - 3, y - 5, 11, 26);
+      R(g, "#2a668c", x - 1, y, 7, 17);
+      R(g, "#6787a7", x + 1, y + 4, 2, 6);
+    }
+    for (let i = 0; i < 46; i += 1) {
+      const x = (i * 137 + 43) % W, y = 100 + (i * 37) % 161;
+      R(g, i % 4 === 0 ? "#4e799f" : "#35577c", x, y, i % 5 === 0 ? 2 : 1, 1);
+    }
+  }
+
+  function paintWater(g, clock) {
+    R(g, "#131e3f", 0, 269, W, 19);
+    R(g, "#253c69", 0, 271, W, 15);
+    R(g, "#46658d", 0, 268, W, 1);
+    for (let i = 0; i < 26; i += 1) {
+      const x = (i * 53 + clock % 120) % W;
+      R(g, i % 3 === 0 ? "#86b9c6" : "#46658d", x, 269 + (i * 2) % 11, 6 + i % 9, 1);
+    }
+    R(g, "#111d39", 0, 286, W, 2);
+  }
+
+  function drawFloor(g, floor) {
+    R(g, "#080e23", floor.x + 3, floor.y + 5, floor.w, 25);
+    R(g, "#213858", floor.x, floor.y, floor.w, 18);
+    R(g, "#4e7598", floor.x, floor.y, floor.w, 2);
+    R(g, "#79abc0", floor.x + 2, floor.y, Math.max(2, floor.w - 5), 1);
+    R(g, "#294969", floor.x + 1, floor.y + 5, Math.max(2, floor.w - 3), 10);
+    R(g, "#121e36", floor.x, floor.y + 17, floor.w, 4);
+    for (let i = 7; i < floor.w - 3; i += 9) {
+      R(g, "#304e72", floor.x + i, floor.y + 6, 2, 8);
+      R(g, "#102543", floor.x + i - 1, floor.y + 14, 4, 2);
+      if (i % 2) R(g, "#526a88", floor.x + i, floor.y + 4, 3, 1);
+    }
+    if (floor.key) {
+      const center = floor.x + Math.floor(floor.w / 2);
+      const isViolet = floor.plate === "violet";
+      R(g, isViolet ? "#5e328f" : "#a86432", floor.x + 1, floor.y + 1, floor.w - 2, 7);
+      R(g, isViolet ? "#c88cff" : "#ffb357", floor.x + 2, floor.y, floor.w - 4, 2);
+      for (const dx of [-17, -9, 0, 9, 17]) {
+        R(g, isViolet ? "#e8c9ff" : "#ffd587", center + dx - 1, floor.y + 3, 2, 2);
+      }
+      R(g, isViolet ? "#a664e8" : "#f58f4a", center - 3, floor.y + 8, 6, 5);
+    }
+  }
+
+  function wirePosition(points, fraction) {
+    let total = 0;
+    const lengths = [];
+    for (let i = 1; i < points.length; i += 1) {
+      const size = Math.abs(points[i][0] - points[i - 1][0]) + Math.abs(points[i][1] - points[i - 1][1]);
+      lengths.push(size);
+      total += size;
+    }
+    let remaining = total * Math.min(1, Math.max(0, fraction));
+    for (let i = 0; i < lengths.length; i += 1) {
+      if (remaining <= lengths[i]) {
+        return points[i].map((origin, axis) => Math.round(origin + (points[i + 1][axis] - origin) * remaining / lengths[i]));
+      }
+      remaining -= lengths[i];
+    }
+    return points.at(-1);
+  }
+
+  function drawWire(g, s, key, r) {
+    const w = r.wires[key];
+    const p = w.points;
+    const isViolet = w.type === "polarity_vent";
+    for (let i = 1; i < p.length; i += 1) {
+      const [x, y] = p[i - 1], [xx, yy] = p[i];
+      R(g, "#161d35", Math.min(x, xx) - 2, Math.min(y, yy) - 2, Math.abs(xx - x) + 4, Math.abs(yy - y) + 4);
+      R(g, isViolet ? "#6d4899" : "#956441", Math.min(x, xx), Math.min(y, yy), Math.abs(xx - x) + 1, Math.abs(yy - y) + 1);
+    }
+    const pending = s.pulse[key];
+    if (pending && s.clock < pending.due) {
+      const fraction = (s.clock - pending.at) / (pending.due - pending.at);
+      const p1 = wirePosition(p, fraction);
+      const p0 = wirePosition(p, fraction - 0.05);
+      const col = pending.weight === "feather" ? "#75e4ef" : (pending.weight === "slam" ? "#c88cff" : "#ffcc78");
+      const core = pending.weight === "feather" ? "#d6fcff" : (pending.weight === "slam" ? "#f2dbff" : "#fff2b4");
+      R(g, "#d98b54", p0[0] - 1, p0[1] - 1, 3, 3);
+      R(g, col, p1[0] - 2, p1[1] - 2, 5, 5);
+      R(g, core, p1[0] - 1, p1[1] - 1, 2, 2);
+      if (pending.weight === "slam") R(g, core, p0[0] + 2, p0[1] + 1, 2, 2);
+    }
+  }
+
+  function frame(g, color, x, y, w, h) {
+    R(g, color, x, y, w, 1); R(g, color, x, y + h - 1, w, 1); R(g, color, x, y, 1, h); R(g, color, x + w - 1, y, 1, h);
+  }
+
+  function drawDevice(g, s, key, r) {
+    const w = r.wires[key];
+    const current = phase(s, key);
+    if (w.type === "vent" || w.type === "polarity_vent") {
+      const b = w.base;
+      R(g, "#12283f", b.x, b.y, b.w, 8);
+      R(g, w.type === "polarity_vent" ? "#c88cff" : "#8090a2", b.x + 1, b.y, b.w - 2, 1);
+      for (let i = b.x + 3; i < b.x + b.w - 3; i += 6) R(g, w.type === "polarity_vent" ? "#8b5cc4" : "#a86b51", i, b.y + 3, 4, 2);
+    } else {
+      R(g, "#263554", 414, 133, 72, 7);
+      R(g, "#527697", 414, 132, 72, 2);
+      for (let x = 420; x < 482; x += 7) R(g, "#ae825e", x, 135, 2, 3);
+    }
+    if (current === "travel") {
+      const pos = w.type === "shutter" ? [449, 126] : [w.box.x + Math.floor(w.box.w / 2), w.base.y - 8];
+      R(g, s.pulse[key].weight === "feather" ? "#75e4ef" : "#efb36b", pos[0] - 2, pos[1], 5, 2);
+    }
+    if (current === "armed") {
+      const box = w.type === "shutter" ? { x: 413, y: 147, w: 63, h: 56 } : w.box;
+      frame(g, s.pulse[key].inverted ? "#9ded9c" : "#ffb357", box.x, box.y, box.w, box.h);
+      for (let x = box.x + 4; x < box.x + box.w - 4; x += 7) R(g, s.pulse[key].inverted ? "#c88cff" : "#d99758", x, box.y + 2, 3, 1);
+    } else if (current === "active") {
+      const box = w.type === "shutter" ? hazard(s, key) : w.box;
+      const { x, y, w: bw, h: bh } = box;
+      if (s.pulse[key].inverted) {
+        // Pixel-art Violet-Green Updraft column!
+        R(g, "#2a1b4a", x, y, bw, bh);
+        frame(g, "#c88cff", x, y, bw, bh);
+        const offset = reducedMotion ? 0 : (s.clock * 3) % 18;
+        for (let py = y + bh - 8 - offset; py > y + 6; py -= 18) {
+          R(g, "#9ded9c", x + Math.floor(bw / 2) - 2, py, 4, 2);
+          R(g, "#9ded9c", x + Math.floor(bw / 2) - 6, py + 2, 4, 2);
+          R(g, "#9ded9c", x + Math.floor(bw / 2) + 2, py + 2, 4, 2);
+          R(g, "#75e4ef", x + 6, py + 5, 2, 6);
+          R(g, "#75e4ef", x + bw - 8, py + 2, 2, 6);
+        }
+      } else {
+        R(g, "#a33e5d", x, y, bw, bh);
+        R(g, "#ff6272", x + 1, y + 2, bw - 2, bh - 4);
+        if (w.type !== "shutter") {
+          for (let i = 0; i < 7; i += 1) { const width = 2 + i % 3, xpos = x + 3 + i * Math.floor((bw - 8) / 7); R(g, i % 2 ? "#ffb281" : "#ffd6a5", xpos, y + 6 + (i * 5) % 9, width, bh - 12 - (i * 5) % 9); }
+          for (let i = 0; i < 7; i += 1) { const offset = reducedMotion ? 0 : s.clock % 5; R(g, "#ef916c", x + (i * 17) % bw, y - 5 - (i * 9 + offset) % 12, 1 + i % 3, 1 + i % 3); }
+        } else {
+          for (let i = 0; i < 8; i += 1) R(g, i % 2 ? "#ffd2a7" : "#412743", x + 3, y + 3 + i * 6, bw - 6, 3);
+        }
+      }
+    }
+  }
+
+  function drawHatch(g, s, r) {
+    const hx = r.exit.x, hy = r.exit.y;
+    R(g, "#080f26", hx, hy, 37, 35);
+    R(g, "#4d876f", hx + 1, hy - 2, 34, 35);
+    R(g, "#193b42", hx + 4, hy + 1, 27, 32);
+    R(g, "#3f5d69", hx + 9, hy + 4, 18, 29);
+    R(g, "#9ded9c", hx + 1, hy - 2, 34, 2);
+    R(g, "#9ded9c", hx + 2, hy, 2, 32);
+    R(g, "#9ded9c", hx + 33, hy, 2, 32);
+    R(g, "#b4f5a9", hx + 12, hy + 10, 11, 2);
+    R(g, "#b4f5a9", hx + 13, hy + 13, 9, 1);
+    R(g, "#9cdb98", hx + 6, hy + 32, 24, 2);
+    if (s.clear) frame(g, "#c0ffd2", hx - 3, hy - 6, 42, 43);
+  }
+
+  function drawGhostTrail(g) {
+    if (!showGhost || lastGhost.length < 2) return;
+    for (let i = 0; i < lastGhost.length; i += 2) {
+      const pt = lastGhost[i];
+      R(g, "#c88cff", pt.x, pt.y - 10, 2, 2);
+    }
+    const end = lastGhost[lastGhost.length - 1];
+    R(g, "#ff7987", end.x - 3, end.y - 13, 2, 2);
+    R(g, "#ff7987", end.x + 1, end.y - 13, 2, 2);
+    R(g, "#ff7987", end.x - 1, end.y - 11, 2, 2);
+    R(g, "#ff7987", end.x - 3, end.y - 9, 2, 2);
+    R(g, "#ff7987", end.x + 1, end.y - 9, 2, 2);
+  }
+
+  function drawEchoGhosts(g, s) {
+    for (const eg of s.echoGhosts) {
+      const x = Math.round(eg.x), y = Math.round(eg.y);
+      frame(g, "#c88cff", x - 5, y - 16, 10, 14);
+      R(g, "#75e4ef", x - 2, y - 12, 4, 4);
+      R(g, "#c88cff", x, y - 2, 1, 2);
+    }
+  }
+
+  function drawCourier(g, s) {
+    const x = Math.round(s.x), y = Math.round(s.y);
+    const legs = Math.abs(s.vx) > 12 && s.ground ? (Math.floor(s.clock / 5) % 2 ? 2 : -2) : s.ground ? 0 : 1;
+    const a = s.face || 1;
+    if (s.fault) {
+      frame(g, "#ffa0a4", x - 10, y - 21, 20, 24);
+      R(g, "#fbd4da", x - 9, y - 20, 3, 3); R(g, "#ff8190", x + 6, y - 10, 4, 4); R(g, "#ff6272", x - 8, y - 6, 3, 3);
+      return;
+    }
+    // Orbiting Echo-Dash ready pixel pip
+    if (s.canDash) R(g, "#c88cff", x - a * 10, y - 18, 3, 3);
+    if (!s.ground && s.dropped && !reducedMotion) { R(g, "#93c9da", x + 3, y - 26, 2, 11); R(g, "#a5e9ef", x - 3, y - 24, 2, 7); }
+    if (s.dashTimer > 0 && !reducedMotion) { R(g, "#c88cff", x - a * 12, y - 15, 8, 2); R(g, "#75e4ef", x - a * 15, y - 10, 9, 2); }
+    R(g, "#060d1c", x - 7, y - 18, 14, 10);
+    R(g, "#0b172b", x - 6, y - 12, 12, 10);
+    R(g, shades[0], x - 5, y - 20, 9, 2);
+    R(g, shades[3], x - 6, y - 18, 12, 3);
+    R(g, shades[0], x - 6, y - 15, 12, 4);
+    R(g, "#14304b", x + (a > 0 ? 1 : -5), y - 15, 5, 3);
+    R(g, "#f7ffdb", x + (a > 0 ? 3 : -4), y - 15, 2, 1);
+    R(g, shades[1], x - 4, y - 11, 8, 7);
+    R(g, shades[2], x - 4, y - 6, 8, 2);
+    R(g, "#89e3e5", x - 3, y - 11, 2, 5);
+    R(g, "#fadd96", x + (a > 0 ? -8 : 5), y - 11, 4, 2);
+    R(g, "#d99d56", x + (a > 0 ? -9 : 6), y - 9, 4, 1);
+    R(g, "#91cbda", x - 4 - legs, y - 4, 3, 4); R(g, "#a8dde5", x + 1 + legs, y - 4, 3, 4);
+    if (s.ground && s.clock - s.landed < 7 && !reducedMotion) {
+      R(g, "#b3d7d9", x - 8, y - 2, 2, 1); R(g, "#6b98ad", x + 8, y - 2, 2, 1);
+    }
+  }
+
+  function render(g, s, r, hero = false) {
+    paintShaft(g);
+    for (const key of Object.keys(r.wires)) drawWire(g, s, key, r);
+    if (!hero) drawGhostTrail(g);
+    for (const floor of r.solids) drawFloor(g, floor);
+    for (const key of Object.keys(r.wires)) drawDevice(g, s, key, r);
+    drawHatch(g, s, r);
+    paintWater(g, s.clock);
+    if (!hero) drawEchoGhosts(g, s);
+    if (hero) {
+      for (const [x, y] of [[168, 188], [178, 175], [188, 168], [199, 164]]) R(g, "#3c748d", x, y, 2, 2);
+      for (let i = 0; i < 9; i += 1) {
+        const x = 251 + (i * 37) % 77, y = 98 + (i * 11) % 52;
+        R(g, i % 2 ? "#d56d68" : "#304e76", x, y, 1 + i % 3, 1 + i % 2);
+      }
+      text(g, "#a8c4db", "PLATE A", 138, 254, 9);
+      text(g, "#a8c4db", "VENT  /  LIVE", 216, 117, 9);
+      R(g, "#70a1bd", 217, 123, 51, 1);
+      text(g, "#a8c4db", "EXIT", 591, 130, 9);
+    }
+    drawCourier(g, s);
+  }
+
+  // Exact original Hero cover art!
+  const artState = { clock: 47, x: 191, y: 168, vx: 124, vy: 0, face: 1, ground: false, dropped: false, canDash: true, dashTimer: 0, echoGhosts: [], fault: null, clear: false, landed: -100, pulse: { vent: { at: 4, due: 46, end: 70, cool: 80, weight: "normal", inverted: false }, shutter: null } };
+  render(cover.getContext("2d"), artState, ROOMS[0], true);
+  render(ctx, run, curRoom());
+  setMode("ready");
+  writeStatus(status.textContent, "ready");
+
+  function frameStep(now) {
+    if (frameTime !== null) carry += Math.min(0.11, (now - frameTime) / 1000);
+    frameTime = now;
+    while (carry >= dt) { update(); carry -= dt; }
+    if (mode === "live" || mode === "dead" || mode === "clear" || mode === "ready") render(ctx, run, curRoom());
+    requestAnimationFrame(frameStep);
+  }
+  requestAnimationFrame(frameStep);
+
+  function acceptKey(key, repeat) {
+    if (key === "pause") { if (!repeat) togglePause(); return; }
+    if (key === "restart") { if (!repeat) reset(true, true); return; }
+    if (key === "ghost") {
+      if (!repeat) {
+        showGhost = !showGhost;
+        ghostButton.textContent = "Ghost: " + (showGhost ? "ON" : "OFF");
+        ghostButton.setAttribute("aria-pressed", String(showGhost));
+      }
+      return;
+    }
+    if (key === "mute") {
+      if (!repeat) {
+        muted = !muted;
+        muteButton.textContent = "SFX: " + (muted ? "OFF" : "ON");
+        muteButton.setAttribute("aria-pressed", String(muted));
+      }
+      return;
+    }
+    if (mode === "ready") reset(true);
+    if (mode === "pause" || mode === "clear") return;
+    if (!held.has(key) && !repeat) pressed.add(key);
+    held.add(key);
+  }
+
+  canvas.addEventListener("keydown", e => {
+    const k = KEYS[e.code];
+    if (!k || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    acceptKey(k, e.repeat);
+  });
+  window.addEventListener("keyup", e => { const k = KEYS[e.code]; if (k) held.delete(k); });
+  window.addEventListener("blur", () => { held.clear(); touch.clear(); pressed.clear(); if (mode === "live" || mode === "dead") togglePause(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && (mode === "live" || mode === "dead")) togglePause(); });
+  startButton.addEventListener("click", () => reset(true, true));
+  pauseButton.addEventListener("click", () => togglePause(true));
+  ghostButton.addEventListener("click", () => acceptKey("ghost", false));
+  muteButton.addEventListener("click", () => acceptKey("mute", false));
+  roomButtons.forEach(b => b.addEventListener("click", () => switchRoom(Number(b.dataset.room))));
+
+  for (const btn of document.querySelectorAll("[data-cue]")) {
+    btn.addEventListener("click", () => { const fn = SFX[btn.dataset.cue]; if (fn) fn(); });
+  }
+
+  for (const button of document.querySelectorAll("[data-control]")) {
+    const key = button.dataset.control;
+    button.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      if (key === "restart") { reset(true); return; }
+      if (mode === "ready" || mode === "clear") reset(true);
+      if (mode === "pause") return;
+      touch.set(e.pointerId, key);
+      pressed.add(key);
+    });
+    for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      button.addEventListener(end, e => touch.delete(e.pointerId));
+    }
+  }
+
+  // Sample layout tabs
+  const tabs = [...document.querySelectorAll("#layouts a")];
+  document.querySelector("#layouts").setAttribute("role", "tablist");
+  function select(index, focus = false, hash = false) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", String(index === i));
+      tab.tabIndex = index === i ? 0 : -1;
+      document.querySelector(tab.hash).hidden = index !== i;
+    });
+    if (focus) tabs[index].focus({ preventScroll: true });
+    if (hash) history.replaceState(null, "", tabs[index].hash);
+  }
+  tabs.forEach((tab, index) => {
+    const panel = document.querySelector(tab.hash);
+    tab.id = "layout-tab-" + index;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panel.id);
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+    panel.tabIndex = 0;
+    tab.addEventListener("click", e => { e.preventDefault(); select(index, true, true); });
+  });
+  select(0);
+
+  const links = [...document.querySelectorAll("aside nav a")];
+  function currentSection() {
+    let current;
+    for (const link of links) if (document.querySelector(link.hash).getBoundingClientRect().top <= 142) current = link;
+    for (const link of links) if (link === current) link.setAttribute("aria-current", "location"); else link.removeAttribute("aria-current");
+  }
+  currentSection();
+  window.addEventListener("scroll", currentSection, { passive: true });
+})();
+</script>
+</body>
+</html>

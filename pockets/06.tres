@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Memory Pistons"
+district = "02 / THE LOWER WORKS"
+hint = "Land on the three violet plates in order. The pistons repeat your exact rhythm. Wait for the last strike, then cross."
+spawn = Vector2(48, 275)
+exit_x = 620
+exit_floor = "out"
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 103, "y": 275}, {"id": "m1", "x": 128, "w": 47, "y": 257, "surface": "memory", "memory": 0}, {"id": "m2", "x": 195, "w": 43, "y": 243, "surface": "memory", "memory": 1}, {"id": "m3", "x": 261, "w": 53, "y": 230, "surface": "memory", "memory": 2}, {"id": "p1", "x": 342, "w": 47, "y": 239}, {"id": "p2", "x": 414, "w": 43, "y": 224}, {"id": "p3", "x": 484, "w": 48, "y": 211}, {"id": "out", "x": 553, "w": 95, "y": 214}])
+machines = Array[Dictionary]([{"id": "ram0", "kind": "piston", "x": 348, "y": 185, "w": 36, "h": 54, "active": 25, "label": "Memory piston I"}, {"id": "ram1", "kind": "piston", "x": 420, "y": 164, "w": 31, "h": 60, "active": 25, "label": "Memory piston II"}, {"id": "ram2", "kind": "piston", "x": 491, "y": 151, "w": 33, "h": 60, "active": 25, "label": "Memory piston III"}])
+required = Array[String](["memory"])

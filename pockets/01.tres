@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Intake Walk"
+district = "01 / THE INTAKE"
+hint = "SPACE jumps. Hold SHIFT as you land on cracked glass. A gentle landing keeps it intact."
+spawn = Vector2(48, 281)
+exit_x = 605
+exit_floor = "out"
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 112, "y": 281}, {"id": "a", "x": 140, "w": 57, "y": 260, "link": "demo"}, {"id": "v", "x": 222, "w": 60, "y": 264}, {"id": "glass", "x": 308, "w": 72, "y": 245, "surface": "glass"}, {"id": "b", "x": 406, "w": 49, "y": 254}, {"id": "c", "x": 478, "w": 62, "y": 233}, {"id": "out", "x": 565, "w": 75, "y": 233}])
+machines = Array[Dictionary]([{"id": "demo", "kind": "vent", "x": 234, "y": 144, "w": 27, "h": 47, "active": 27, "label": "Practice vent"}, {"id": "drip", "kind": "vent", "x": 487, "y": 189, "w": 24, "h": 44, "active": 18, "period": 150, "offset": 100, "label": "Intake steam"}])

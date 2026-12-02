@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Last Ferry"
+district = "03 / THE OUTER DOCK"
+hint = "Water rewires the deck. Feather onto glass, Slam the violet plate, ride the updraft, then Echo-Dash to the moving ferry."
+spawn = Vector2(45, 275)
+exit_x = 566
+exit_floor = "ferry"
+flood_trigger = 92.0
+water_line = 352.0
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 117, "y": 275}, {"id": "glass", "x": 143, "w": 64, "y": 256, "surface": "glass", "link": "trim"}, {"id": "violet", "x": 228, "w": 69, "y": 245, "surface": "violet", "link": "old", "rewire": "up"}, {"id": "vent", "x": 318, "w": 71, "y": 245}, {"id": "lookout", "x": 408, "w": 48, "y": 165}, {"id": "ferry", "x": 550, "w": 79, "y": 182, "surface": "ferry"}])
+machines = Array[Dictionary]([{"id": "trim", "kind": "vent", "x": 211, "y": 139, "w": 14, "h": 33, "active": 25, "label": "Upper steam"}, {"id": "old", "kind": "vent", "x": 324, "y": 193, "w": 51, "h": 52, "active": 29, "label": "Rewired steam"}, {"id": "up", "kind": "polarity", "x": 316, "y": 93, "w": 77, "h": 152, "active": 160, "lethal": 30, "label": "Ferry updraft", "orientation": 1}])
+required = Array[String](["feather", "updraft", "dash"])

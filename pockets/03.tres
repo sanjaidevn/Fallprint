@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Counterweight"
+district = "01 / THE INTAKE"
+hint = "Stand still on the pulley deck. After 1.2 seconds it sinks and raises the bridge. Hold into the wired wall, then jump to kick."
+spawn = Vector2(50, 274)
+exit_x = 600
+exit_floor = "out"
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 110, "y": 274}, {"id": "pulley", "x": 134, "w": 71, "y": 256, "surface": "pulley", "target": "lift"}, {"id": "lift", "x": 232, "w": 73, "y": 317, "surface": "lift", "raised": 249}, {"id": "s", "x": 323, "w": 48, "y": 232}, {"id": "t", "x": 401, "w": 61, "y": 213}, {"id": "u", "x": 488, "w": 48, "y": 218}, {"id": "out", "x": 558, "w": 82, "y": 211}])
+machines = Array[Dictionary]([{"id": "side", "kind": "shutter", "x": 379, "y": 273, "w": 67, "h": 39, "active": 22, "label": "Bulkhead pulse"}])
+walls = Array[Dictionary]([{"id": "wall", "x": 372, "y": 187, "w": 12, "h": 49, "link": "side", "break_on_kick": true}])
+required = Array[String](["counterweight", "wall_kick"])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Runback"
+district = "03 / THE OUTER DOCK"
+hint = "Plate A fires behind you. Plate B opens the barrier ahead. Dash from above it and your Echo lands behind you."
+spawn = Vector2(49, 269)
+exit_x = 615
+exit_floor = "out"
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 109, "y": 269}, {"id": "rear", "x": 135, "w": 63, "y": 247}, {"id": "a", "x": 222, "w": 56, "y": 232, "link": "rear"}, {"id": "rest", "x": 302, "w": 58, "y": 248}, {"id": "b", "x": 384, "w": 63, "y": 232, "link": "gate"}, {"id": "step", "x": 468, "w": 55, "y": 217}, {"id": "out", "x": 547, "w": 93, "y": 206}])
+machines = Array[Dictionary]([{"id": "rear", "kind": "shutter", "x": 136, "y": 198, "w": 66, "h": 49, "active": 76, "label": "Runback shutter"}, {"id": "gate", "kind": "gate", "x": 449, "y": 112, "w": 13, "h": 129, "active": 165, "label": "Forward gate", "echo_only": true}])
+required = Array[String](["echo_gate"])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Switchyard"
+district = "01 / THE INTAKE"
+hint = "Your landing starts the next trap. Feather buys time. Jump and press X to leave an Echo above a plate."
+spawn = Vector2(58, 261)
+exit_x = 602
+exit_floor = "out"
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 104, "y": 261}, {"id": "a", "x": 134, "w": 53, "y": 240, "link": "steam"}, {"id": "v", "x": 211, "w": 63, "y": 219}, {"id": "rest", "x": 292, "w": 41, "y": 247}, {"id": "b", "x": 353, "w": 51, "y": 231, "link": "shutter"}, {"id": "c", "x": 428, "w": 53, "y": 214}, {"id": "d", "x": 503, "w": 38, "y": 243}, {"id": "out", "x": 556, "w": 84, "y": 223}])
+machines = Array[Dictionary]([{"id": "steam", "kind": "vent", "x": 218, "y": 171, "w": 48, "h": 48, "active": 24, "label": "Steam jet"}, {"id": "shutter", "kind": "shutter", "x": 412, "y": 185, "w": 64, "h": 56, "active": 18, "label": "Sideways shutter"}])

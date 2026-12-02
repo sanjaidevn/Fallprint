@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Magnetized Dock"
+district = "03 / THE OUTER DOCK"
+hint = "The turbine flips your gravity. With boots on the ceiling, jump downward and Slam up into the violet plate."
+spawn = Vector2(52, 272)
+exit_x = 604
+exit_floor = "out"
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 119, "y": 272}, {"id": "s", "x": 142, "w": 55, "y": 252}, {"id": "turbine", "x": 221, "w": 59, "y": 253}, {"id": "ceiling", "x": 224, "w": 62, "y": 78, "gravity": -1}, {"id": "violet", "x": 307, "w": 58, "y": 105, "gravity": -1, "link": "down", "surface": "violet"}, {"id": "vent", "x": 389, "w": 83, "y": 78, "gravity": -1}, {"id": "step", "x": 490, "w": 52, "y": 150, "gravity": -1}, {"id": "out", "x": 565, "w": 75, "y": 159, "gravity": -1}])
+rings = Array[Dictionary]([{"id": "flip", "x": 232, "y": 115, "w": 28, "h": 175}])
+machines = Array[Dictionary]([{"id": "down", "kind": "polarity", "x": 387, "y": 78, "w": 89, "h": 162, "active": 170, "lethal": 29, "label": "Inverted steam", "orientation": -1}])
+required = Array[String](["flip", "updraft"])

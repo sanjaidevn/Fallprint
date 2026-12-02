@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Polarity Spillway"
+district = "02 / THE LOWER WORKS"
+hint = "Jump, then press DOWN over the violet plate. Slam converts its steam jet into an updraft. Ride the green arrows to the high catwalk."
+spawn = Vector2(52, 279)
+exit_x = 611
+exit_floor = "out"
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 111, "y": 279}, {"id": "violet", "x": 137, "w": 65, "y": 267, "link": "up", "surface": "violet"}, {"id": "vent", "x": 224, "w": 74, "y": 269}, {"id": "step", "x": 316, "w": 67, "y": 199}, {"id": "s2", "x": 406, "w": 64, "y": 179}, {"id": "s3", "x": 497, "w": 57, "y": 159}, {"id": "out", "x": 578, "w": 65, "y": 148}])
+machines = Array[Dictionary]([{"id": "up", "kind": "polarity", "x": 221, "y": 116, "w": 79, "h": 153, "active": 150, "lethal": 29, "label": "Polarity steam", "orientation": 1}])
+required = Array[String](["updraft"])

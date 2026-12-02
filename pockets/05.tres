@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FallprintPocket" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/pocket_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_name = "Mimic Hatch"
+district = "02 / THE LOWER WORKS"
+hint = "Look at the cable entering the first hatch. Step onto the hinged deck and follow the lower spillway."
+spawn = Vector2(48, 192)
+exit_x = 608
+exit_floor = "out"
+platforms = Array[Dictionary]([{"id": "start", "x": 0, "w": 117, "y": 192}, {"id": "mimic", "x": 142, "w": 85, "y": 188, "surface": "mimic"}, {"id": "chute", "x": 132, "w": 131, "y": 281}, {"id": "memory", "x": 290, "w": 57, "y": 259, "surface": "memory", "link": "preview"}, {"id": "s", "x": 374, "w": 61, "y": 238}, {"id": "b", "x": 459, "w": 52, "y": 222}, {"id": "out", "x": 536, "w": 104, "y": 205}])
+machines = Array[Dictionary]([{"id": "preview", "kind": "piston", "x": 391, "y": 197, "w": 24, "h": 41, "active": 22, "label": "Memory preview piston"}])
+required = Array[String](["mimic"])

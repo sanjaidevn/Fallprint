@@ -159,7 +159,7 @@ static func build(level: int, section: int, originals: Array[FallprintPocket]) -
 	var i := 0
 	var placed_twist := false
 	while i < count:
-		if not placed_twist and i == twist_idx and twist != "":
+		if not placed_twist and i >= twist_idx and twist != "" and not (last_kind in ["s", "e"]) and i <= count - 3:
 			placed_twist = true
 			if twist == "polarity":
 				# Safe approach deck + Violet Slam plate + Polarity vent climbing onto a high terrace.

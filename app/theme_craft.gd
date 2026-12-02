@@ -138,6 +138,53 @@ class PlatePanel extends Control:
 				gy += 28.0
 
 
+class _ButtonPlate extends Control:
+	var owner_btn: Control
+	var is_switch: bool = false
+
+	func _init(btn: Control, switch_mode: bool = false) -> void:
+		owner_btn = btn
+		is_switch = switch_mode
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		show_behind_parent = true
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func _draw() -> void:
+		if owner_btn == null:
+			return
+		var r := Rect2(Vector2.ZERO, size)
+		if r.size.x < 4.0 or r.size.y < 4.0:
+			return
+		if is_switch:
+			var sw := owner_btn as SwitchRow
+			var active := sw._hovered or sw.has_focus()
+			var fill := PLATE_HOVER if active else PLATE_BG
+			var edge := BRASS if sw.has_focus() else (SEAFOAM if sw._hovered else PLATE_EDGE)
+			var bar := BRASS if sw.has_focus() else (SEAFOAM if sw.button_pressed else PLATE_EDGE)
+			FallprintCraft.draw_chamfer_plate(self, r, fill, edge, bar, 6.0, false)
+			return
+		var ab := owner_btn as ActionButton
+		var focused := ab.has_focus()
+		var active := ab._hovered or focused
+		var pressed := ab.is_pressed()
+		var fill: Color
+		var edge: Color
+		var bar: Color
+		if ab.disabled:
+			fill = Color("#0c1524")
+			edge = Color("#24364c")
+			bar = Color("#2e4560")
+		elif ab.is_accent:
+			fill = Color("#ffd591") if pressed else (BRASS_LIT if active else BRASS)
+			edge = PALE if focused else Color("#ffe6b8")
+			bar = INK_TEXT
+		else:
+			fill = Color("#0a1626") if pressed else (PLATE_HOVER if active else PLATE_BG)
+			edge = BRASS if focused else (ab.stripe_color if ab._hovered else PLATE_EDGE)
+			bar = BRASS if focused else ab.stripe_color
+		FallprintCraft.draw_chamfer_plate(self, r, fill, edge, bar, ab.cut_size, not ab.disabled)
+
+
 class ActionButton extends Button:
 	var is_accent: bool = false
 	var stripe_color: Color = SEAFOAM
@@ -145,6 +192,7 @@ class ActionButton extends Button:
 	var badge_color: Color = MUTED
 	var cut_size: float = 7.0
 	var _hovered: bool = false
+	var _plate: _ButtonPlate
 
 	func _init() -> void:
 		focus_mode = Control.FOCUS_ALL
@@ -152,12 +200,17 @@ class ActionButton extends Button:
 		alignment = HORIZONTAL_ALIGNMENT_LEFT
 		add_theme_font_override("font", FONT_UI)
 		add_theme_font_size_override("font_size", 18)
-		mouse_entered.connect(func() -> void: _hovered = true; queue_redraw())
-		mouse_exited.connect(func() -> void: _hovered = false; queue_redraw())
-		focus_entered.connect(queue_redraw)
-		focus_exited.connect(queue_redraw)
-		button_down.connect(queue_redraw)
-		button_up.connect(queue_redraw)
+		_plate = _ButtonPlate.new(self, false)
+		add_child(_plate)
+		var redraw_all := func() -> void:
+			_plate.queue_redraw()
+			queue_redraw()
+		mouse_entered.connect(func() -> void: _hovered = true; redraw_all.call())
+		mouse_exited.connect(func() -> void: _hovered = false; redraw_all.call())
+		focus_entered.connect(redraw_all)
+		focus_exited.connect(redraw_all)
+		button_down.connect(redraw_all)
+		button_up.connect(redraw_all)
 
 	func _ready() -> void:
 		var pad_left := 26.0 if alignment == HORIZONTAL_ALIGNMENT_LEFT else 14.0
@@ -174,31 +227,12 @@ class ActionButton extends Button:
 			add_theme_color_override("font_hover_color", INK_TEXT)
 			add_theme_color_override("font_focus_color", INK_TEXT)
 			add_theme_color_override("font_pressed_color", INK_TEXT)
+		_plate.queue_redraw()
 
 	func _draw() -> void:
-		var r := Rect2(Vector2.ZERO, size)
-		if r.size.x < 4.0 or r.size.y < 4.0:
+		if size.x < 4.0 or size.y < 4.0:
 			return
-		var focused := has_focus()
-		var active := _hovered or focused
-		var pressed := is_pressed()
-		var fill: Color
-		var edge: Color
-		var bar: Color
-		if disabled:
-			fill = Color("#0c1524")
-			edge = Color("#24364c")
-			bar = Color("#2e4560")
-		elif is_accent:
-			fill = Color("#ffd591") if pressed else (BRASS_LIT if active else BRASS)
-			edge = PALE if focused else Color("#ffe6b8")
-			bar = INK_TEXT
-		else:
-			fill = Color("#0a1626") if pressed else (PLATE_HOVER if active else PLATE_BG)
-			edge = BRASS if focused else (stripe_color if _hovered else PLATE_EDGE)
-			bar = BRASS if focused else stripe_color
-		FallprintCraft.draw_chamfer_plate(self, r, fill, edge, bar, cut_size, not disabled)
-		if focused and not disabled:
+		if has_focus() and not disabled:
 			var marker_col := INK_TEXT if is_accent else BRASS_LIT
 			draw_string(FONT_UI, Vector2(9.0, size.y * 0.5 + 6.0), "▸", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, marker_col)
 		if not badge_text.is_empty():
@@ -208,6 +242,7 @@ class ActionButton extends Button:
 
 class SwitchRow extends CheckButton:
 	var _hovered: bool = false
+	var _plate: _ButtonPlate
 
 	func _init() -> void:
 		focus_mode = Control.FOCUS_ALL
@@ -221,19 +256,18 @@ class SwitchRow extends CheckButton:
 		sb.content_margin_bottom = 8.0
 		for st: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 			add_theme_stylebox_override(st, sb)
-		mouse_entered.connect(func() -> void: _hovered = true; queue_redraw())
-		mouse_exited.connect(func() -> void: _hovered = false; queue_redraw())
-		focus_entered.connect(queue_redraw)
-		focus_exited.connect(queue_redraw)
-		toggled.connect(func(_v: bool) -> void: queue_redraw())
+		_plate = _ButtonPlate.new(self, true)
+		add_child(_plate)
+		var redraw_all := func() -> void:
+			_plate.queue_redraw()
+			queue_redraw()
+		mouse_entered.connect(func() -> void: _hovered = true; redraw_all.call())
+		mouse_exited.connect(func() -> void: _hovered = false; redraw_all.call())
+		focus_entered.connect(redraw_all)
+		focus_exited.connect(redraw_all)
+		toggled.connect(func(_v: bool) -> void: redraw_all.call())
 
 	func _draw() -> void:
-		var r := Rect2(Vector2.ZERO, size)
-		var focused := has_focus()
-		var fill := PLATE_HOVER if (_hovered or focused) else PLATE_BG
-		var edge := BRASS if focused else (SEAFOAM if _hovered else PLATE_EDGE)
-		var bar := BRASS if focused else (SEAFOAM if button_pressed else PLATE_EDGE)
-		FallprintCraft.draw_chamfer_plate(self, r, fill, edge, bar, 6.0, false)
 		var sw := Rect2(size.x - 60.0, (size.y - 22.0) * 0.5, 46.0, 22.0)
 		var track_fill := Color("#16383b") if button_pressed else Color("#0b1422")
 		var track_edge := SEAFOAM if button_pressed else PLATE_EDGE

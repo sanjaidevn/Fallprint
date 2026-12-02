@@ -1,0 +1,5 @@
+# Local build artifacts and transient Godot export caches
+build/
+.godot/exported/
+.godot/editor/export-*
+.godot/export_credentials.cfg

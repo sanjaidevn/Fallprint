@@ -175,7 +175,7 @@ func try_jump(index: int, wait_ticks: int, margin: int, soft: bool) -> int:
 
 	var to_dev := _linked_device(to)
 	var needs_slam_to: bool = not to_dev.is_empty() and str(to_dev.get("kind", "")) == "polarity"
-	var long_gap: bool = from.get("surface","") == "echo_run"
+	var long_gap: bool = from.get("surface","") == "echo_run" and float(to.x) - (float(from.x) + float(from.w)) >= 62.0
 	var is_flip := int(to.get("gravity", 1)) != p.gravity_sign
 	var landed_idx := 0
 	var air_limit := 145 if (is_flip or from_is_updraft_pad or not skip_to.is_empty()) else 105

@@ -458,7 +458,6 @@ func _atlas_sheet() -> void:
 	head_row.add_child(tabs)
 	for d_idx in range(10):
 		var d_col := Color(FloodAtlas.COLORS[d_idx]).lightened(0.2)
-		var unlocked_in_d := int(Profile.data.unlocked) >= d_idx * 5
 		var tb := _button(tabs, "%02d" % (d_idx + 1), func() -> void:
 			atlas_district = d_idx
 			atlas_selected_level = d_idx * 5
@@ -466,7 +465,6 @@ func _atlas_sheet() -> void:
 		, d_idx == atlas_district, d_col)
 		tb.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tb.custom_minimum_size = Vector2(48, 40)
-		tb.disabled = not unlocked_in_d and d_idx != atlas_district
 
 	# Split Body: Crossings list + Blueprint detail panel
 	var body := HBoxContainer.new()
@@ -651,13 +649,14 @@ func _make_hud() -> void:
 	touch_pill.cut_size = 6.0
 	touch_pill.visible = false
 	hud.add_child(touch_pill)
-	touch_msg_label = _label("", 15, PALE)
+	touch_msg_label = _label("", 14, PALE)
 	touch_msg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	touch_msg_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	touch_msg_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	touch_pill.add_child(touch_msg_label)
 	touch_msg_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	touch_msg_label.offset_left = 14
-	touch_msg_label.offset_right = -14
+	touch_msg_label.offset_left = 16
+	touch_msg_label.offset_right = -16
 	touch_msg_label.offset_top = 4
 	touch_msg_label.offset_bottom = -4
 	_layout_hud()
@@ -713,14 +712,15 @@ func _layout_hud() -> void:
 
 	if touch_pill:
 		touch_pill.visible = is_touch and current_page == "live" and not touch_msg_label.text.is_empty()
-		var pill_w := minf(760.0, maxf(320.0, size.x - 160.0 - ins[0] - ins[2]))
+		var pill_w := minf(880.0, maxf(360.0, size.x - 140.0 - ins[0] - ins[2]))
+		var two_lines := touch_msg_label.text.length() > 82
 		touch_pill.anchor_left = 0.5
 		touch_pill.anchor_right = 0.5
 		touch_pill.anchor_top = 0.0
 		touch_pill.offset_left = -pill_w * 0.5
 		touch_pill.offset_right = pill_w * 0.5
 		touch_pill.offset_top = top_h + 10.0
-		touch_pill.offset_bottom = top_h + 46.0
+		touch_pill.offset_bottom = top_h + (54.0 if two_lines else 38.0)
 
 
 func _update_hud() -> void:
@@ -767,6 +767,8 @@ func _update_hud() -> void:
 	touch_pill.edge_color = tone
 	touch_pill.accent_color = tone
 	touch_pill.visible = touch != null and touch.visible and current_page == "live" and not text.is_empty()
+	var pill_h := 54.0 if text.length() > 82 else 38.0
+	touch_pill.offset_bottom = touch_pill.offset_top + pill_h
 	touch_pill.queue_redraw()
 	var device: String = "pad" if last_device == "controller" else "key"
 	label_keys.text = "%s/%s MOVE  ·  %s JUMP  ·  %s FEATHER  ·  %s SLAM  ·  %s ECHO  ·  %s RETRY  ·  %s PAUSE" % [

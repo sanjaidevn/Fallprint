@@ -63,6 +63,15 @@ func _verify_touch_layout_and_input(main) -> void:
 		var pause_in_header: bool = deck.key_rect(6).end.y <= main.hud_top_bg.offset_bottom
 		confirm(not overlap and not out_of_bounds and not small_target and pause_in_header, "Touch hit targets clean & contained at %dx%d" % [int(vp_size.x), int(vp_size.y)])
 
+	var old_main_size: Vector2 = main.size
+	for vp_size: Vector2 in [Vector2(1280, 720), Vector2(1600, 720)]:
+		main.size = vp_size
+		main._adjust_world()
+		var expected_vw := 640 if int(vp_size.x) == 1280 else 800
+		confirm(main.world_display.size.is_equal_approx(vp_size) and main.view.size == Vector2i(expected_vw, 360), "World fills full screen cleanly at %dx%d" % [int(vp_size.x), int(vp_size.y)])
+	main.size = old_main_size
+	main._adjust_world()
+
 	deck.size = Vector2(1280, 720)
 	deck._layout()
 	deck.visible = true
@@ -89,26 +98,38 @@ func _verify_touch_layout_and_input(main) -> void:
 	d0_drift.position = Vector2(deck.key_rect(1).get_center().x, deck.key_rect(1).position.y - 16.0)
 	confirm(deck.respond(d0_drift) and deck.held("move_right"), "Touch drag retention tolerates thumb drift")
 
-	# Finger 1 simultaneously holds Feather while Finger 2 taps Jump
-	var t1 := InputEventScreenTouch.new()
-	t1.index = 1
-	t1.pressed = true
-	t1.position = deck.key_rect(2).get_center()
-	deck.respond(t1)
+	# Finger 1 holds Jump with slight thumb drift (must not cut Jump), while Finger 2 holds Feather simultaneously
+	var tj := InputEventScreenTouch.new()
+	tj.index = 1
+	tj.pressed = true
+	tj.position = Vector2(1278.0, 718.0) # Outer corner margin near Jump
+	confirm(deck.respond(tj) and deck.held("jump"), "Touch jump captures outer corner bezel without dead zone")
 
-	var t2 := InputEventScreenTouch.new()
-	t2.index = 2
-	t2.pressed = true
-	t2.position = deck.key_rect(5).get_center()
-	deck.respond(t2)
-	confirm(deck.held("move_right") and deck.held("feather") and deck.held("jump") and "jump" in fired, "Simultaneous 3-finger touch holds & jump trigger")
+	var dj := InputEventScreenDrag.new()
+	dj.index = 1
+	dj.position = Vector2(deck.key_rect(5).position.x, deck.key_rect(5).position.y - 16.0)
+	confirm(deck.respond(dj) and deck.held("jump"), "Touch jump retains hold under thumb drift")
 
-	# Releasing Feather leaves Move Right intact; wooden-door transition preserves holds
-	t1.pressed = false
-	deck.respond(t1)
-	t2.pressed = false
-	deck.respond(t2)
-	confirm(deck.held("move_right") and not deck.held("feather"), "Individual touch release keeps remaining hold")
+	var tf := InputEventScreenTouch.new()
+	tf.index = 2
+	tf.pressed = true
+	tf.position = deck.key_rect(2).get_center()
+	deck.respond(tf)
+	confirm(deck.held("move_right") and deck.held("jump") and deck.held("feather") and "jump" in fired, "Simultaneous 3-finger Move + Jump + Feather")
+
+	# Quick touch Jump tap latches full normal jump hold & clears cleanly if Slam overrides
+	main._touch_action("jump")
+	var tapped_act: Dictionary = main._sample_live_actions()
+	main._touch_action("slam")
+	var slammed_act: Dictionary = main._sample_live_actions()
+	confirm(bool(tapped_act.jump) and bool(tapped_act.hold) and bool(slammed_act.slam) and main.touch_jump_hold == 0, "Touch tap latches normal jump and yields to simultaneous Slam")
+
+	# Releasing Feather & Jump leaves Move Right intact; wooden-door transition preserves holds
+	tf.pressed = false
+	deck.respond(tf)
+	tj.pressed = false
+	deck.respond(tj)
+	confirm(deck.held("move_right") and not deck.held("feather") and not deck.held("jump"), "Individual touch release keeps remaining hold")
 	deck.clear(true)
 	confirm(deck.held("move_right"), "Wooden-door transition keeps directional touch hold")
 
@@ -124,13 +145,27 @@ func _test(main) -> void:
 	var run: FallprintCampaign = main.campaign
 	confirm(FallprintCraft.FONT_DISPLAY is FontFile and FallprintCraft.FONT_UI is FontFile and FallprintStage.PIXEL_FONT is FontFile, "Bespoke display, UI, and pixel fonts load")
 	confirm(run.POCKETS.size() == 10, "All ten authored resources load")
-	confirm(main.view.size == Vector2i(640, 360), "Fixed pixel viewport")
+	confirm(main.view.size.x >= 640 and main.view.size.y >= 360 and main.world_display.size.is_equal_approx(main.size), "Pixel viewport scales full screen cleanly")
 	confirm(main.current_page == "title", "Boots to title")
 	await get_tree().process_frame
 	confirm(get_viewport().gui_get_focus_owner() != null, "Title grants initial focus")
-	confirm(InputMap.action_get_events("dash").size() == 3 and InputMap.action_get_events("feather").size() == 2, "Keyboard and pad bindings installed")
+	confirm(InputMap.action_get_events("dash").size() == 3 and InputMap.action_get_events("feather").size() == 3, "Keyboard and pad bindings installed")
 	confirm(AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("Critical") >= 0, "Adaptive score and critical cue buses")
 	confirm(FloodAtlas.classic(0, 0) == 0, "Level 01 opens with Intake Walk tutorial")
+
+	# Verify quick 1-tick tap still clears a full normal step (>= 28px apex) and simultaneous Move+Jump+Feather works in air
+	var probe := FallprintCourier.new()
+	probe.reset_at(Vector2(100, 260))
+	var probe_floor: Array[Dictionary] = [{"id": "p0", "x": 40, "w": 200, "y": 260}]
+	var tap_apex: float = 0.0
+	var feathered_fall: bool = false
+	for tick_i in range(40):
+		probe.turn({"axis": 1.0, "jump": tick_i == 0, "hold": tick_i == 0, "feather": true}, probe_floor, [], 640.0)
+		tap_apex = maxf(tap_apex, 260.0 - probe.position.y)
+		if probe.velocity.y > 0.0 and probe.feathering:
+			feathered_fall = true
+	confirm(tap_apex >= 28.0 and feathered_fall and probe.position.x > 160.0, "Quick tap jumps cleanly and simultaneously feather-glides horizontally")
+	probe.free()
 
 	var summary_ok := true
 	for lvl in range(50):

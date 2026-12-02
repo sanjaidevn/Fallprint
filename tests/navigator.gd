@@ -9,7 +9,7 @@ var steps := 0
 var last_error := ""
 var furthest := 0
 var furthest_note := ""
-const HERO := ["position","velocity","gravity_sign","ground_id","wall_id","wall_side","wall_grace","last_wall_side","last_wall_id","direction","grace","jump_buffer","slam_used","dash_ready","dash_ticks","dash_heading","kick_lock","feathering","coil_air","prior","on_coil"]
+const HERO := ["position","velocity","gravity_sign","ground_id","wall_id","wall_side","wall_grace","last_wall_side","last_wall_id","direction","grace","jump_buffer","jump_ticks","slam_used","dash_ready","dash_ticks","dash_heading","kick_lock","feathering","coil_air","prior","on_coil"]
 var branch_budget := 0
 var record: Array[Dictionary] = []
 

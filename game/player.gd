@@ -24,6 +24,7 @@ var dash_ticks: int = 0
 var dash_heading: int = 1
 var kick_lock: int = 0
 var feathering: bool = false
+var jump_ticks: int = 0
 var land_squash: int = 0
 var wall_spark: int = 0
 var prior: Vector2
@@ -44,8 +45,9 @@ func reset_at(point: Vector2) -> void:
 	wall_grace = 0
 	last_wall_side = 0
 	last_wall_id = ""
-	grace = 6
+	grace = 8
 	jump_buffer = 0
+	jump_ticks = 0
 	slam_used = false
 	dash_ready = true
 	dash_ticks = 0
@@ -68,6 +70,7 @@ func flip() -> void:
 	ground_id = ""
 	grace = 0
 	wall_grace = 0
+	jump_ticks = 0
 	last_wall_side = 0
 	last_wall_id = ""
 	coil_air = false
@@ -81,6 +84,7 @@ func apply_draft() -> void:
 	ground_id = ""
 	grace = 0
 	wall_grace = 0
+	jump_ticks = 0
 	coil_air = false
 	slam_used = false
 	dash_ready = true
@@ -97,12 +101,12 @@ func turn(input: Dictionary, decks: Array[Dictionary], walls: Array[Dictionary],
 	if absf(axis) >= 0.1:
 		direction = 1 if axis > 0 else -1
 	if grounded:
-		grace = 6
+		grace = 8
 		wall_grace = 0
 		last_wall_side = 0
 		last_wall_id = ""
 	elif wall_side != 0 and kick_lock == 0:
-		wall_grace = 5
+		wall_grace = 6
 		last_wall_side = wall_side
 		last_wall_id = wall_id
 		if velocity.y * gravity_sign > 10.0:
@@ -110,7 +114,7 @@ func turn(input: Dictionary, decks: Array[Dictionary], walls: Array[Dictionary],
 	elif wall_grace > 0:
 		wall_grace -= 1
 	if input.get("jump", false):
-		jump_buffer = 6
+		jump_buffer = 9
 	var vertical: float = velocity.y * gravity_sign
 	var kick_side: int = wall_side if wall_side != 0 else (last_wall_side if wall_grace > 0 else 0)
 	var kick_wall_id: String = wall_id if wall_side != 0 else last_wall_id
@@ -119,6 +123,7 @@ func turn(input: Dictionary, decks: Array[Dictionary], walls: Array[Dictionary],
 	var jumped: bool = false
 	if jump_buffer > 0 and (doing_ground or can_wall_kick):
 		jumped = true
+		jump_ticks = 0
 		slam_used = false
 		ground_id = ""
 		grace = 0
@@ -165,8 +170,10 @@ func turn(input: Dictionary, decks: Array[Dictionary], walls: Array[Dictionary],
 		if is_zero_approx(axis):
 			accel = 2100.0 if grounded else 340.0
 		velocity.x = move_toward(velocity.x, axis * SPEED, accel * STEP)
-	var min_rise: float = -215.0 if coil_air else -118.0
-	if not input.get("hold", false) and vertical < min_rise and not jumped and not input.get("draft", false):
+	if not jumped and vertical < 0.0 and not grounded:
+		jump_ticks += 1
+	var min_rise: float = -215.0 if coil_air else -176.0
+	if not input.get("hold", false) and vertical < min_rise and not jumped and jump_ticks >= 4 and not input.get("draft", false):
 		vertical = min_rise
 	if dash_ticks == 0:
 		vertical += (930.0 if vertical < 0 else 1500.0) * STEP
@@ -204,7 +211,8 @@ func turn(input: Dictionary, decks: Array[Dictionary], walls: Array[Dictionary],
 			land_squash = 7 if slam_used else 4
 			events["landing"] = [ground_id, "slam" if slam_used else "feather" if feathering else "normal"]
 		slam_used = false
-		grace = 6
+		jump_ticks = 0
+		grace = 8
 	elif not grounded and grace > 0:
 		grace -= 1
 	position = next

@@ -40,10 +40,16 @@ func _draw() -> void:
 	if game == null or game.spec == null:
 		return
 	var tone := Color(FloodAtlas.COLORS[game.level/5])
-	scroll_x = clampf(roundf(game.courier.position.x - (460 if preview else 230)),0,game.spec.width-640)
+	var vp := get_viewport_rect().size
+	var vw := maxf(640.0, vp.x)
+	var vh := maxf(360.0, vp.y)
+	if game.spec.width <= vw:
+		scroll_x = roundf(-(vw - game.spec.width) * 0.5)
+	else:
+		scroll_x = clampf(roundf(game.courier.position.x - (vw * 0.72 if preview else vw * 0.36)), 0.0, game.spec.width - vw)
 	var clock: int = preview_clock if preview else game.clock
-	draw_market(tone, clock)
-	landmarks(tone,clock)
+	draw_market(tone, clock, vw, vh)
+	landmarks(tone, clock, vw)
 	draw_set_transform(Vector2(-scroll_x,0))
 	if not reduced and game.status == "dead":
 		draw_set_transform(Vector2(-scroll_x + (2 if game.age % 2 == 0 else -1),0))
@@ -67,7 +73,7 @@ func _draw() -> void:
 	paint_hatch(game.floor_by_id(game.spec.exit_floor), false)
 	if game.room == 4 and game.floor_by_id("mimic").enabled:
 		paint_hatch(game.floor_by_id("mimic"), true)
-	paint_water(tone, clock)
+	paint_water(tone, clock, vw, vh)
 	if ghost_enabled and not game.ghost.is_empty():
 		paint_ghost()
 	for echo: Dictionary in game.echoes:
@@ -91,40 +97,42 @@ func _slam_shake() -> bool:
 	return false
 
 
-func draw_market(tone: Color, clock: int) -> void:
-	for y in range(0, 360, 30):
-		block(INK.lerp(tone, 0.045 + float(y) / 2800.0), 0, y, 646, 30)
-	var moon := Vector2(410 - (game.level * 17 + game.section*21)%186 - int(scroll_x*.055), 73)
+func draw_market(tone: Color, clock: int, vw: float = 640.0, vh: float = 360.0) -> void:
+	for y in range(0, int(ceilf(vh)), 30):
+		block(INK.lerp(tone, 0.045 + float(y) / 2800.0), 0, y, vw + 8, 30)
+	var moon := Vector2(vw * 0.64 - (game.level * 17 + game.section*21)%186 - int(scroll_x*.055), 73)
 	for radius: int in [52, 45, 37]:
 		block(INK.lerp(tone, 0.22 - float(radius) / 500.0), moon.x-radius, moon.y-radius, radius*2, radius*2)
 	for y in range(-28, 29, 2):
 		var extent: float = sqrt(maxf(0.0, 30.0 * 30.0 - y * y))
 		block(tone.lerp(PALE, 0.33 if y < 13 else 0.23), moon.x - extent, moon.y+y, extent * 2, 2)
-	for n in range(19):
+	var tower_cols := int(ceilf(vw / 36.0)) + 2
+	for n in range(tower_cols):
 		var x: int = n * 36 - 16 - int(scroll_x*.11)%36
 		var y: int = 123 + (n * 51 + game.level * 21 + game.section*11) % 102
 		var width: int = 19 + n * 15 % 30
-		block(INK.lerp(tone, 0.24), x, y, width, 235)
+		block(INK.lerp(tone, 0.24), x, y, width, vh - 125.0)
 		block(INK.lerp(tone, 0.34), x+2, y, width-4, 2)
 		for column in range(x+5, x+width-3, 8):
-			for row in range(y+8, 295, 15):
+			for row in range(y+8, int(vh) - 65, 15):
 				if (column * 3 + row * 7 + n * 5) % 13 <= 5:
 					block(tone.lerp(AMBER,0.12 if (row + n) % 4 == 0 else 0.0).lerp(INK, 0.56), column, row, 3, 5)
 		if n % 3 == 0:
 			block(INK.lerp(tone, 0.43), x+width-7, y-15, 2, 15)
 	for h: int in [56, 133, 284]:
-		block(INK.lerp(tone, 0.20), 0, h, 640, 6)
-		block(INK.lerp(tone, 0.43), 0, h, 640, 1)
-		for x in range(h % 23, 640, 38):
+		block(INK.lerp(tone, 0.20), 0, h, vw + 4, 6)
+		block(INK.lerp(tone, 0.43), 0, h, vw + 4, 1)
+		for x in range(h % 23, int(vw), 38):
 			block(INK.lerp(tone, 0.36), x, h-2, 3, 9)
-	for x: int in [4, 112, 302, 465, 626]:
-		block(INK.lerp(tone, 0.11), x, 0, 12, 311)
-		block(INK.lerp(tone, 0.36), x+2, 0, 1, 311)
-		for h in range(18, 292, 53):
+	for x: int in [4, int(vw * 0.175), int(vw * 0.472), int(vw * 0.727), int(vw) - 14]:
+		block(INK.lerp(tone, 0.11), x, 0, 12, vh - 49.0)
+		block(INK.lerp(tone, 0.36), x+2, 0, 1, vh - 49.0)
+		for h in range(18, int(vh) - 68, 53):
 			block(INK.lerp(tone,0.46), x+5, h, 4, 3)
-	for i in range(25):
-		var x: int = (i * 77 + 33 + (0 if reduced else clock / 2)) % 640
-		var y: int = 56 + (i * 41 + (0 if reduced else clock * 2)) % 243
+	var rain_count := int(ceilf(vw / 25.0))
+	for i in range(rain_count):
+		var x: int = (i * 77 + 33 + (0 if reduced else clock / 2)) % int(vw)
+		var y: int = 56 + (i * 41 + (0 if reduced else clock * 2)) % int(maxf(120.0, vh - 117.0))
 		block(tone.lerp(PALE, 0.20).lerp(INK,0.52), x, y, 1, 2+(i%2))
 
 
@@ -405,21 +413,22 @@ func paint_hatch(deck: Dictionary, mimic: bool) -> void:
 			legend("FINISH" if final_door else "SAVE", Vector2(x-1, y-4 if g==1 else y+44), hue)
 
 
-func paint_water(tone: Color, clock: int) -> void:
+func paint_water(tone: Color, clock: int, vw: float = 640.0, vh: float = 360.0) -> void:
 	var height: float = game.water
-	block(INK.lerp(tone, .34),scroll_x,height,640,360-height)
-	block(AMBER if game.flood_at >= 0 and (clock / 10) % 2 == 0 else CYAN.darkened(.37),scroll_x,height,640,1)
-	var moon_x := 410.0 - (game.level * 17 + game.section*21)%186 - int(scroll_x*.055) + scroll_x
+	block(INK.lerp(tone, .34), scroll_x - 8, height, vw + 16, maxf(0.0, vh - height + 8))
+	block(AMBER if game.flood_at >= 0 and (clock / 10) % 2 == 0 else CYAN.darkened(.37), scroll_x - 8, height, vw + 16, 1)
+	var moon_x := vw * 0.64 - (game.level * 17 + game.section*21)%186 - int(scroll_x*.055) + scroll_x
 	for r in range(4):
 		var rw := 28 - r * 5
 		var shift := 0 if reduced else int(sin(clock * 0.08 + r) * 3.0)
 		block(Color(tone.lerp(PALE, 0.35), 0.22 - r * 0.04), moon_x - rw + shift, height + 3 + r * 4, rw * 2, 1)
-	for i in range(28):
-		var x: int = int(scroll_x) + posmod(i*43 + clock/2, 640)
+	var sparkle_count := int(ceilf(vw / 22.0))
+	for i in range(sparkle_count):
+		var x: int = int(scroll_x) + posmod(i*43 + clock/2, int(vw))
 		block(tone.lerp(CYAN,0.64 if i%4==0 else .23), x, height+2+(i*9)%20, 4+i%13, 1)
 	if game.float_at >= 0:
 		var x: float = 181.0 + (game.clock - game.float_at)*4.8
-		if x < 640.0:
+		if x < scroll_x + vw:
 			for i in range(18):
 				var y: float = height - maxf(0.0,12.0 - absf(float(i)-9.0)*1.3)
 				block(CYAN,x + i - 9,y,2,2)
@@ -505,13 +514,14 @@ func paint_body(p: Vector2, gravity: int, direction: int, stride: int, color: Co
 	painter.call(color.darkened(.25),-4-stride-squat,-4,3+squat,4)
 	painter.call(color.lightened(.13),1+stride,-4,3+squat,4)
 
-func landmarks(tone: Color, clock: int) -> void:
+func landmarks(tone: Color, clock: int, vw: float = 640.0) -> void:
 	var biome := game.level/5
 	var dark := INK.lerp(tone,.24)
 	var line := INK.lerp(tone,.50)
 	var glow := tone.lerp(AMBER,.36).darkened(.24)
 	var offset := int(scroll_x*.28) + game.section*41
-	for i in range(-1,7):
+	var cols := int(ceilf(vw / 146.0)) + 2
+	for i in range(-1, cols):
 		var x := float(i*146-posmod(offset,146))
 		var y := float(130+posmod(i*47+game.level*9,53))
 		match biome:

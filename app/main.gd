@@ -11,7 +11,7 @@ const BINDINGS: Dictionary = {
 	"move_left": [[KEY_LEFT,KEY_A], [13], [Vector2(0,-1)]],
 	"move_right": [[KEY_RIGHT,KEY_D], [14], [Vector2(0,1)]],
 	"jump": [[KEY_SPACE,KEY_UP,KEY_W], [0], []],
-	"feather": [[KEY_SHIFT], [9], []],
+	"feather": [[KEY_SHIFT,KEY_Z], [9], []],
 	"slam": [[KEY_DOWN,KEY_S], [1,12], []],
 	"dash": [[KEY_X,KEY_C], [2], []],
 	"retry": [[KEY_R], [4], []],
@@ -57,9 +57,12 @@ var next_delay: int = 0
 var start_index: int = 0
 var last_device: String = "keyboard"
 var jump_edge: bool = false
+var touch_jump_hold: int = 0
 var dash_edge: bool = false
 var slam_edge: bool = false
 var retry_edge: bool = false
+var keycode_holds: Dictionary = {}
+var polled_holds: Dictionary = {}
 var verifying: bool = false
 var qa: Node = null
 var ferry_departure: int = 0
@@ -82,13 +85,15 @@ func _ready() -> void:
 	world_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world_display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	world_display.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	world_display.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	world_display.stretch_mode = TextureRect.STRETCH_SCALE
 	add_child(world_display)
+	world_display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	world_frame = ReferenceRect.new()
 	world_frame.name = "ViewportBorder"
 	world_frame.border_color = Color("#1e3450")
 	world_frame.border_width = 2.0
 	world_frame.editor_only = false
+	world_frame.visible = false
 	world_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world_display.add_child(world_frame)
 	world_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -176,17 +181,23 @@ func _on_resized() -> void:
 
 
 func _adjust_world() -> void:
-	var scale_factor: int = maxi(1, int(minf(size.x / 640.0, size.y / 360.0)))
-	var display := Vector2(640.0 * scale_factor, 360.0 * scale_factor)
-	if display.x > size.x or display.y > size.y:
-		display = Vector2(640.0, 360.0) * minf(size.x / 640.0, size.y / 360.0)
-	world_display.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	world_display.offset_left = -display.x * 0.5
-	world_display.offset_right = display.x * 0.5
-	world_display.offset_top = -display.y * 0.5
-	world_display.offset_bottom = display.y * 0.5
+	if world_display == null or view == null or size.x <= 0.0 or size.y <= 0.0:
+		return
+	world_display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if world_frame:
-		world_frame.visible = absf(display.x - size.x) > 2.0 or absf(display.y - size.y) > 2.0
+		world_frame.visible = false
+	var aspect: float = size.x / maxf(1.0, size.y)
+	var target_size: Vector2i
+	if aspect >= (16.0 / 9.0) - 0.005:
+		var vw: int = clampi(roundi(360.0 * aspect), 640, 1280)
+		target_size = Vector2i(vw, 360)
+	else:
+		var vh: int = clampi(roundi(640.0 / maxf(0.5, aspect)), 360, 640)
+		target_size = Vector2i(640, vh)
+	if view.size != target_size:
+		view.size = target_size
+	if stage:
+		stage.queue_redraw()
 
 
 func _build_theme() -> Theme:
@@ -253,6 +264,17 @@ func _layer(page: String, dark: bool = true, keep_touch_holds: bool = false) -> 
 	hud.visible = page in ["live", "pause", "between"]
 	if dark and page != "live":
 		_shade(ui, Color("#050a16cc"), Vector4(0, 0, 1, 1))
+	if page == "live":
+		var focused: Control = get_viewport().gui_get_focus_owner()
+		if focused != null:
+			focused.release_focus()
+	if not (keep_touch_holds and prev_page == "live" and page == "live"):
+		touch_jump_hold = 0
+		keycode_holds.clear()
+		polled_holds.clear()
+	if page == "live":
+		for act: String in ["jump", "slam", "dash", "retry", "pause_run"]:
+			polled_holds[act] = _is_action_down(act)
 	_flush_edges()
 	_layout_hud()
 
@@ -1223,10 +1245,53 @@ func _handle_binding(event: InputEvent) -> bool:
 
 func _touch_action(key: String) -> void:
 	match key:
-		"jump": jump_edge = true
+		"jump":
+			jump_edge = true
+			touch_jump_hold = 15
 		"dash": dash_edge = true
-		"slam": slam_edge = true
+		"slam":
+			slam_edge = true
+			touch_jump_hold = 0
 		"pause_run": _show_pause()
+
+
+func _action_has_keycode(action: String, code: int) -> bool:
+	if code <= 0:
+		return false
+	var custom: Dictionary = Profile.data.binds.get(action, {})
+	if custom.has("key"):
+		return int(custom.key) == code
+	return code in BINDINGS[action][0]
+
+
+func _is_action_down(action: String) -> bool:
+	return Input.is_action_pressed(action) or int(keycode_holds.get(action, 0)) > 0
+
+
+func _sample_live_actions() -> Dictionary:
+	var go_right: bool = _is_action_down("move_right") or (touch != null and touch.held("move_right"))
+	var go_left: bool = _is_action_down("move_left") or (touch != null and touch.held("move_left"))
+	var axis_val: float = Input.get_axis("move_left", "move_right")
+	if touch != null:
+		axis_val += float(touch.held("move_right")) - float(touch.held("move_left"))
+	if int(keycode_holds.get("move_right", 0)) > 0:
+		axis_val += 1.0
+	if int(keycode_holds.get("move_left", 0)) > 0:
+		axis_val -= 1.0
+	axis_val = clampf(axis_val, -1.0, 1.0)
+	if is_zero_approx(axis_val) and (go_right != go_left):
+		axis_val = 1.0 if go_right else -1.0
+	if slam_edge or _is_action_down("slam") or (touch != null and touch.held("slam")):
+		touch_jump_hold = 0
+	return {
+		"axis": axis_val,
+		"jump": jump_edge,
+		"hold": _is_action_down("jump") or (touch != null and touch.held("jump")) or touch_jump_hold > 0,
+		"slam": slam_edge,
+		"dash": dash_edge,
+		"retry": retry_edge,
+		"feather": _is_action_down("feather") or (touch != null and touch.held("feather"))
+	}
 
 
 func _input(event: InputEvent) -> void:
@@ -1238,11 +1303,21 @@ func _input(event: InputEvent) -> void:
 	if current_page == "settings" and _handle_binding(event):
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.is_pressed():
+	var ek: InputEventKey = event as InputEventKey
+	var is_kc: bool = ek != null and ek.physical_keycode == 0 and ek.keycode > 0
+	if is_kc:
+		for action: String in BINDINGS:
+			if _action_has_keycode(action, ek.keycode):
+				if ek.pressed:
+					keycode_holds[action] = ek.keycode
+				elif int(keycode_holds.get(action, 0)) == ek.keycode:
+					keycode_holds.erase(action)
+	if ek != null and ek.is_pressed():
 		last_device = "keyboard"
 	elif event is InputEventJoypadButton and event.is_pressed():
 		last_device = "controller"
-	if event.is_action_pressed("pause_run") or (current_page != "live" and event.is_action_pressed("ui_cancel")):
+	var pause_hit: bool = event.is_action_pressed("pause_run") or (is_kc and ek.pressed and not ek.is_echo() and _action_has_keycode("pause_run", ek.keycode))
+	if pause_hit or (current_page != "live" and event.is_action_pressed("ui_cancel")):
 		if current_page == "live":
 			_show_pause()
 		elif current_page == "pause":
@@ -1261,11 +1336,12 @@ func _input(event: InputEvent) -> void:
 		_next()
 		get_viewport().set_input_as_handled()
 	elif current_page == "live" and not event.is_echo():
-		jump_edge = jump_edge or event.is_action_pressed("jump")
-		slam_edge = slam_edge or event.is_action_pressed("slam")
-		dash_edge = dash_edge or event.is_action_pressed("dash")
-		retry_edge = retry_edge or event.is_action_pressed("retry")
-		if event.is_action_pressed("ghost_toggle"):
+		var is_kc_press: bool = is_kc and ek.pressed
+		jump_edge = jump_edge or event.is_action_pressed("jump") or (is_kc_press and _action_has_keycode("jump", ek.keycode))
+		slam_edge = slam_edge or event.is_action_pressed("slam") or (is_kc_press and _action_has_keycode("slam", ek.keycode))
+		dash_edge = dash_edge or event.is_action_pressed("dash") or (is_kc_press and _action_has_keycode("dash", ek.keycode))
+		retry_edge = retry_edge or event.is_action_pressed("retry") or (is_kc_press and _action_has_keycode("retry", ek.keycode))
+		if event.is_action_pressed("ghost_toggle") or (is_kc_press and _action_has_keycode("ghost_toggle", ek.keycode)):
 			Profile.data.ghost = not Profile.data.ghost
 			Profile.keep()
 			stage.ghost_enabled = bool(Profile.data.ghost)
@@ -1291,18 +1367,25 @@ func _physics_process(_delta: float) -> void:
 		stage.preview_clock = display_ticks
 		stage.queue_redraw()
 	elif current_page == "live":
+		for act: String in ["jump", "slam", "dash", "retry", "pause_run"]:
+			var now_down: bool = _is_action_down(act)
+			var just_hit: bool = (now_down and not bool(polled_holds.get(act, false))) or Input.is_action_just_pressed(act)
+			polled_holds[act] = now_down
+			if just_hit:
+				match act:
+					"jump": jump_edge = true
+					"slam": slam_edge = true
+					"dash": dash_edge = true
+					"retry": retry_edge = true
+					"pause_run":
+						_show_pause()
+						return
 		game_scale += 0.75 if Profile.data.assist else 1.0
 		if game_scale >= 1.0:
 			game_scale -= 1.0
-			var actions: Dictionary = {
-				"axis": clampf(Input.get_axis("move_left", "move_right") + float(touch.held("move_right")) - float(touch.held("move_left")), -1.0, 1.0),
-				"jump": jump_edge,
-				"hold": Input.is_action_pressed("jump") or touch.held("jump"),
-				"slam": slam_edge,
-				"dash": dash_edge,
-				"retry": retry_edge,
-				"feather": Input.is_action_pressed("feather") or touch.held("feather")
-			}
+			var actions: Dictionary = _sample_live_actions()
+			if touch_jump_hold > 0:
+				touch_jump_hold -= 1
 			campaign.tick(actions)
 			_flush_edges()
 			_update_hud()

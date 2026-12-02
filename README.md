@@ -10,9 +10,9 @@ On Windows, extract the ZIP and open Fallprint.exe. On Android, install the APK 
 | --- | --- | --- | --- |
 | Move | A/D or left/right arrow | Stick or D-pad | Hold an arrow; slide seamlessly between arrows |
 | Jump or kick off a wall | Space, W or Up | A / South | Jump (bottom-right). Hold for height |
-| Feather a landing | Hold Shift while descending | LB | Hold Feather (left of Jump) |
-| Slam | S or Down while airborne | B / East | Tap Slam in the air |
-| Echo-Dash | X or C while airborne | X / West | Tap Echo (above Jump) in the air |
+| Feather a landing | Hold Shift or Z while descending | LB | Hold Feather (left of Jump) |
+| Slam | S or Down while airborne | B / East | Tap Slam (above Jump) in the air |
+| Echo-Dash | X or C while airborne | X / West | Tap Echo (upper-left arc) in the air |
 | Retry | R | View / Select | Pause → Retry from door |
 | Pause | Esc | Menu / Start | Ⅱ (top-right header) or Android Back |
 | Toggle previous failure trail | G | RB | Pause → Settings & controls |

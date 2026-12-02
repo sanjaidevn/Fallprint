@@ -14,6 +14,8 @@ config/name="Fallprint"
 config/version="2.0.0"
 run/main_scene="res://app/main.tscn"
 config/quit_on_go_back=false
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.031, 0.051, 0.117, 1)
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://art/courier.png"
 
